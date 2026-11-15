@@ -1,7 +1,7 @@
-const VERSION = "202610311100";
+const VERSION = "202611021100";
 const FONTS = "lt-fonts";   // never deleted: fonts are downloaded once, not on every update
 const CACHE = "lectures-" + VERSION;
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./icon-maskable-512.png"];
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./icon-maskable-512.png", "./cover-512.jpg", "./cover-1280.jpg"];
 
 
 // اللون المختار بيتحفظ من الصفحة، والـ manifest والأيقونات بتتبني منه هنا
