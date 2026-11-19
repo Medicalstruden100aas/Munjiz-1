@@ -874,6 +874,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
     <summary>إضافات اختيارية</summary>
     <label><input type="checkbox" id="optStreak"> عدّاد الأيام المتتالية</label>
     <label><input type="checkbox" id="optHide"> إخفاء المحاضرات اللي خلصتها</label>
+    <label><input type="checkbox" id="optHideMid"> إخفاء محاضرات الميد من هذاكر وهراجع النهاردة والجداول</label>
   </details>
   <details class="opts" id="uiBox" style="margin-top:16px">
     <summary>المظهر (حجم الخط والوضع)</summary>
@@ -1044,6 +1045,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
 
   <div id="vProg" hidden>
     <div class="idxbar"><button type="button" id="pgBack" aria-label="رجوع للرئيسية">→ رجوع</button><h2>تقدمي في المواد</h2></div>
+    <div class="qds" id="pgTabs" style="margin:0 0 12px"></div>
     <section class="pgsum" id="pgSum" aria-label="ملخص التقدم"></section>
     <section class="list pglist" aria-label="تقدم كل مادة"><div class="wk"><span>كل مادة لوحدها</span><small id="pgN"></small></div><div id="pgList"></div></section>
   </div>
@@ -1622,6 +1624,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
       [["all","الكل"],["mid","الميد"],["fin","الفاينل"]].forEach(function(t){var b=document.createElement("button");b.type="button";b.textContent=t[1];b.setAttribute("aria-pressed",PK.tab===t[0]?"true":"false");b.addEventListener("click",function(){PK.tab=t[0];PK.draw();});tb.appendChild(b);});
       SEC.forEach(function(sc){
         if(PK.tab!=="all"&&PK.tab!==sc[0])return;
+        if(state.hideMid&&sc[0]==="mid")return;
         var groups=[],seen={};
         if(sc[0]==="oth"){
           state.items.forEach(function(it){if(EM[lkey(it)])return;var s=it.subject||"أخرى";if(!seen[s]){seen[s]=[];groups.push([s,seen[s]]);}seen[s].push(it);});
@@ -1682,7 +1685,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
         ad.addEventListener("click",function(){plPick(d[gk]||[],g[1]+" — "+plLabel(k),gk,function(keys){d[gk]=keys;Object.keys(d.ok).forEach(function(o){var q=o.split("|");if(q[0]===gk&&keys.indexOf(o.slice(2))<0)delete d.ok[o];});plSave();plDraw();});});
         if(!(d[gk]||[]).length)blk.appendChild(qEl("div","plemp","فاضي"));
         (d[gk]||[]).forEach(function(lk){
-          var it=M[lk],ok=!!d.ok[gk+"|"+lk],r=qEl("div","plr"+(ok?" dn":"")),tk=qEl("button"),tx=qEl("div","tx",it?it.name:lk.split("|").pop());
+          var it=M[lk];if(state.hideMid&&it&&isMid(it))return;var ok=!!d.ok[gk+"|"+lk],r=qEl("div","plr"+(ok?" dn":"")),tk=qEl("button"),tx=qEl("div","tx",it?it.name:lk.split("|").pop());
           qTick(tk,ok,false,function(){if(d.ok[gk+"|"+lk])delete d.ok[gk+"|"+lk];else d.ok[gk+"|"+lk]=1;plSave();plDraw();plBtn();});
           if(it&&it.subject){tx.appendChild(document.createElement("br"));tx.appendChild(qEl("span","sb",it.subject));}
           r.appendChild(tk);r.appendChild(tx);
@@ -1716,6 +1719,23 @@ html.nsopen,html.nsopen body{overflow:hidden}
   $("plUp").addEventListener("click",function(){PL.id="";renderPlan();});
   $("plDel").addEventListener("click",function(){var p=plFind(PL.id);if(!p||!confirm("تحذف الجدول ده؟"))return;state.plans=state.plans.filter(function(x){return x!==p;});PL.id="";plSave();renderPlan();});
   $("plBack").addEventListener("click",goHome);
+  var MIDSET=null;
+  function isMid(it){
+    if(!MIDSET){MIDSET={};var by=exItems("mid");Object.keys(by).forEach(function(s){by[s].forEach(function(x){MIDSET[lkey(x.it)]=1;});});}
+    return !!MIDSET[lkey(it)];
+  }
+  (function(){
+    var rt=renderToday,rr=renderReview;
+    function hideRun(key,fn,skip){
+      if(!state.hideMid||skip){fn();return;}
+      var full=state[key],ids={};state.items.forEach(function(it){ids[it.id]=it;});
+      state[key]=full.filter(function(id){return ids[id]&&!isMid(ids[id]);});
+      try{fn();}finally{state[key]=full;}
+    }
+    renderToday=function(){hideRun("today",rt,typeof picking!=="undefined"&&picking);};
+    renderReview=function(){hideRun("review",rr,(typeof rpicking!=="undefined"&&rpicking)||(typeof revPicking!=="undefined"&&revPicking));};
+    var o=$("optHideMid");if(o){o.checked=!!state.hideMid;o.addEventListener("change",function(){state.hideMid=o.checked;save();renderToday();renderReview();try{renderPlan();}catch(e){}});}
+  })();
   var picking=false;
   function difChip(it){if(!it.d)return null;var c=document.createElement("span");c.className="dif "+it.d;c.textContent={h:"صعبة",m:"متوسطة",e:"سهلة"}[it.d];return c;}
   function setDone(it,v){it.done=v;it.t=Date.now();if(v)it.doneOn=dayKey();else delete it.doneOn;if(v)chkAll(it);}
@@ -2488,10 +2508,12 @@ html.nsopen,html.nsopen body{overflow:hidden}
   }
   exTick();
   /* تقدمي في المواد */
+  var pgMode="mid";
   function pgData(){
     var by={};
     state.items.forEach(function(it){
       if((it.blk||"CNS")!=="CNS"||(it.kind||"lec")!=="lec")return;
+      if(isMid(it)!==(pgMode==="mid"))return;
       var b=by[it.subject]||(by[it.subject]={t:0,d:0,r:0});
       b.t++;if(it.done)b.d++;if(it.rev||(it.rc||0)>0)b.r++;
     });
@@ -2504,6 +2526,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
     (function f(t){var p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e)+(suf||"");if(p<1)requestAnimationFrame(f);})(t0);
   }
   function renderProg(){
+    qChips($("pgTabs"),[["mid","📘 تقدمي في الميد"],["fin","📗 تقدمي في الفاينل"]],function(k){return k===pgMode;},function(k){pgMode=k;renderProg();});
     var by=pgData(),subs=EX_SUBJ.concat(Object.keys(by).filter(function(k){return EX_SUBJ.indexOf(k)<0;})).filter(function(k){return by[k];});
     var T=0,D=0,R=0,full=0,worst=null;
     subs.forEach(function(k){var b=by[k];T+=b.t;D+=b.d;R+=b.r;if(b.d===b.t)full++;var left=b.t-b.d;if(left>0&&(!worst||left>worst.left))worst={k:k,left:left};});
@@ -3293,7 +3316,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
   renderList();renderProgress();tick();setInterval(tick,1000);
 })();
 </script>
-<!--v202611021100-->
+<!--v202611021200-->
 
 
 <script>
