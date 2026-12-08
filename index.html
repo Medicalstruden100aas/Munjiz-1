@@ -767,6 +767,43 @@ html.nsopen,html.nsopen body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.execg .ep{animation:none;stroke-dasharray:none}}
 .vvis{font-size:.74rem;font-weight:600;color:var(--mute)}
 .rcb{min-width:28px;height:28px;padding:0 7px;box-sizing:border-box;width:auto;border-radius:99px;display:inline-grid;place-items:center}
+
+.flov{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.38);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:18px}
+.flov[hidden],.flmini[hidden]{display:none!important}
+.flbox{width:100%;max-width:360px;background:var(--panel);color:var(--ink);border-radius:20px;padding:20px;box-shadow:0 20px 44px rgba(0,0,0,.35);border:1px solid color-mix(in srgb,var(--mt) 25%,transparent);display:flex;flex-direction:column;gap:12px;text-align:center}
+.flbox b{font-size:1.05rem}
+.flpct{font-size:1.6rem;font-weight:800;color:var(--main)}
+.fltrack{width:100%;height:10px;border-radius:99px;background:color-mix(in srgb,var(--mt) 16%,transparent);overflow:hidden}
+.fltrack i{display:block;height:100%;width:0%;background:var(--main);border-radius:99px;transition:width .18s ease}
+.flsub{font-size:.86rem;color:var(--mute)}
+.flmini{position:fixed;left:12px;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:75;max-width:520px;margin:0 auto;background:var(--panel);color:var(--ink);border-radius:14px;padding:10px 14px;box-shadow:0 10px 28px rgba(0,0,0,.28);border:1px solid color-mix(in srgb,var(--mt) 28%,transparent);display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.flmini .row{margin:0;justify-content:space-between;font-size:.88rem;font-weight:600}
+
+.plcal-wrap{background:var(--panel);border:1px solid color-mix(in srgb,var(--mt) 20%,transparent);border-radius:18px;padding:12px 8px;margin-top:8px}
+.plcal-wds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:.75rem;font-weight:700;color:var(--mute);padding-bottom:8px;border-bottom:1px solid color-mix(in srgb,var(--mt) 14%,transparent);margin-bottom:6px}
+.plcal-wds span:nth-child(6){color:#2f7de1}
+.plcal-wds span:nth-child(7){color:#d64545}
+.plcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.plcell{min-height:66px;border-radius:12px;padding:5px 3px;border:1.5px solid transparent;background:color-mix(in srgb,var(--mt) 5%,transparent);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;text-align:center;font:inherit;color:var(--ink);transition:border-color .15s,background .15s}
+.plcell.emp{background:transparent;cursor:default;pointer-events:none}
+.plcell.sel{border-color:var(--main);background:color-mix(in srgb,var(--main) 10%,var(--bg))}
+.plday{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:.82rem;font-weight:700}
+.plcell.td .plday{background:var(--ink);color:var(--bg)}
+.plcell.fri .plday{color:#2f7de1}
+.plcell.sat .plday{color:#d64545}
+.plcell.td.fri .plday,.plcell.td.sat .plday{color:var(--bg)}
+.pldots{display:flex;flex-direction:column;gap:2px;width:100%;align-items:center}
+.pltag{font-size:.64rem;font-weight:700;padding:1px 5px;border-radius:6px;line-height:1.25;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pltag.s{background:color-mix(in srgb,var(--main) 16%,transparent);color:var(--main)}
+.pltag.r{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.pldet{margin-top:12px;background:var(--panel);border:1px solid color-mix(in srgb,var(--mt) 20%,transparent);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.pldeth{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:1rem}
+.plslot{border:1.5px dashed color-mix(in srgb,var(--mt) 24%,transparent);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.plslott{font-size:.86rem;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.plchip{font-size:.82rem;padding:6px 8px;border-radius:10px;background:color-mix(in srgb,var(--mt) 8%,var(--bg));display:flex;align-items:center;gap:6px;line-height:1.35}
+.plchip.dn{opacity:.65;text-decoration:line-through}
+.plchip span{flex:1;word-break:break-word}
+.plchip button{border:0;background:none;color:var(--mute);cursor:pointer;padding:2px 4px;font-size:.9rem;line-height:1}
 </style>
 </head>
 <body>
@@ -832,14 +869,15 @@ html.nsopen,html.nsopen body{overflow:hidden}
     <div class="t" id="ctitle">العد التنازلي</div>
     <div id="cbody"></div>
   </section>
-  <button type="button" class="blk" data-b="CNS" aria-label="افتح فهرس CNS"><b>CNS</b><span id="blkCNS"></span><i class="go" aria-hidden="true">‹</i></button>
+  <button type="button" class="blk" data-b="ERD" aria-label="افتح فهرس ERD"><b>ERD</b><span id="blkERD"></span><i class="go" aria-hidden="true">‹</i></button>
 
-  <section class="count" id="idp" aria-label="عداد امتحان IDP العملي">
+  <section class="count" id="idp" aria-label="عداد امتحان EBM">
     <div class="t" id="idpTitle"></div>
     <div id="idpBody"></div>
   </section>
-  <button type="button" class="blk" data-b="IDP" aria-label="افتح فهرس IDP"><b>IDP</b><span id="blkIDP"></span><i class="go" aria-hidden="true">‹</i></button>
+  <button type="button" class="blk" data-b="EBM" aria-label="افتح فهرس EBM"><b>EBM</b><span id="blkEBM"></span><i class="go" aria-hidden="true">‹</i></button>
   <button type="button" class="blk" data-b="diary" aria-label="افتح اليوميات"><b>اليوميات</b><span id="blkDiary"></span><i class="go" aria-hidden="true">✎</i></button>
+  <button type="button" class="blk" data-b="files" aria-label="افتح تعديل وتحويل الملفات"><b>تعديل وتحويل الملفات</b><span id="blkFiles">PDF · Word · PowerPoint · صور</span><i class="go" aria-hidden="true">‹</i></button>
   <button type="button" class="blk cardy" data-b="exams" aria-label="افتح جدول الامتحانات"><svg class="execg" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true"><path class="eb" d="M0 30 H40 q8 -12 16 0 H70 l6 7 l8 -46 l8 54 l6 -15 H122 q15 -18 30 0 H200 H240 q8 -12 16 0 H270 l6 7 l8 -46 l8 54 l6 -15 H322 q15 -18 30 0 H400 H440 q8 -12 16 0 H470 l6 7 l8 -46 l8 54 l6 -15 H522 q15 -18 30 0 H600" pathLength="600"/><path class="ep" d="M0 30 H40 q8 -12 16 0 H70 l6 7 l8 -46 l8 54 l6 -15 H122 q15 -18 30 0 H200 H240 q8 -12 16 0 H270 l6 7 l8 -46 l8 54 l6 -15 H322 q15 -18 30 0 H400 H440 q8 -12 16 0 H470 l6 7 l8 -46 l8 54 l6 -15 H522 q15 -18 30 0 H600" pathLength="600"/></svg><b>جدول <em>الامتحانات</em></b><span id="blkExams"></span><i class="go" aria-hidden="true">‹</i></button>
 
   <section class="prog" id="streakBox" hidden aria-label="الأيام المتتالية">
@@ -1013,6 +1051,8 @@ html.nsopen,html.nsopen body{overflow:hidden}
       <div class="aur" id="auRates" data-noswipe></div>
       <div class="aul">مدة القفز بالثواني</div>
       <div class="aus"><div class="aur" id="auSk" data-noswipe></div><input type="number" id="auSkN" min="1" max="300" inputmode="numeric" aria-label="مدة القفز بالثواني"></div>
+      <div class="aul">تنقية الصوت وعزل الضوضاء</div>
+      <div class="aur" id="auDenoise" data-noswipe></div>
     </section>
     <section class="list qsec" aria-label="مكتبة الصوتيات">
       <div class="wk"><span>مكتبتي</span><small id="auN"></small></div>
@@ -1040,7 +1080,58 @@ html.nsopen,html.nsopen body{overflow:hidden}
       <div class="plhd"><button type="button" class="qa" id="plUp">← الجداول</button><b id="plT"></b><button type="button" class="qx" id="plDel" aria-label="احذف الجدول">🗑</button></div>
       <div class="vmsg" id="plPct"></div>
       <div id="plDays"></div>
+      <button type="button" class="p" id="plPdfBtn" style="width:100%;margin-top:12px">تحميل الجدول على هيئة PDF عالي الجودة</button>
+      <div id="plPdfReady" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--main) 10%,transparent)"><span id="plPdfName" style="font-size:.86rem;font-weight:600;flex:1"></span><button type="button" class="p" id="plPdfDl" style="padding:7px 12px;font-size:.84rem">⬇ تحميل</button><button type="button" class="qa" id="plPdfShare" style="padding:7px 12px;font-size:.84rem">مشاركة / حفظ</button></div>
     </div>
+  </div>
+
+  <div id="vFiles" hidden>
+    <div class="idxbar"><button type="button" id="flBack" aria-label="رجوع للرئيسية">→ رجوع</button><h2>تعديل وتحويل الملفات</h2></div>
+    <section class="list qsec" aria-label="اختيار الملفات">
+      <div class="wk"><span>اختار ملف أو صور</span><small id="flInfo"></small></div>
+      <div class="pbody">
+        <input id="flInput" type="file" multiple hidden>
+        <div class="row" style="margin:0;gap:8px;flex-wrap:wrap">
+          <button class="p" id="flPick" type="button">＋ اختار ملفات من جهازك</button>
+          <button class="qa" id="flClear" type="button">مسح الكل</button>
+        </div>
+        <div id="flList" style="display:flex;flex-direction:column;gap:6px"></div>
+        <p class="hint" id="flMsg" aria-live="polite" style="margin:0"></p>
+        <div id="flReady" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--main) 10%,transparent)"><span id="flReadyName" style="font-size:.86rem;font-weight:600;flex:1;min-width:140px;word-break:break-all"></span><button type="button" class="p" id="flDlAgain" style="padding:7px 12px;font-size:.84rem">⬇ تحميل</button><button type="button" class="qa" id="flShare" style="padding:7px 12px;font-size:.84rem">مشاركة / حفظ</button></div>
+      </div>
+    </section>
+    <section class="list qsec" aria-label="محرر المحتوى">
+      <div class="wk"><span>تعديل النص أو تقسيم الشرائح</span><small>كل فقرة أو --- لشريحة جديدة</small></div>
+      <div class="pbody">
+        <textarea id="flText" class="qin" dir="auto" rows="8" placeholder="اكتب النص هنا أو ارفع ملف Word / PowerPoint / PDF / نص عشان تعدّل عليه وتحوّله..." style="resize:vertical;min-height:130px;line-height:1.6"></textarea>
+      </div>
+    </section>
+    <section class="list qsec" aria-label="أدوات التحويل">
+      <div class="wk"><span>تحويل وتصدير</span></div>
+      <div class="pbody">
+        <div class="row" style="margin:0;gap:8px;flex-wrap:wrap">
+          <button class="p" id="flToPdf" type="button">تحويل إلى PDF</button>
+          <button class="p" id="flToDocx" type="button">تحويل إلى Word (.docx)</button>
+          <button class="p" id="flToPptx" type="button">تحويل إلى PowerPoint (.pptx)</button>
+          <button class="qa" id="flPdfImgs" type="button">استخراج صفحات PDF كصور (PNG)</button>
+          <button class="qa" id="flToTxt" type="button">حفظ كنص (.txt)</button>
+        </div>
+        <p class="hint" style="margin:4px 0 0;line-height:1.6">التحويل بيتم بالكامل على جهازك لحماية خصوصيتك. الصور والنصوص وملفات Word/PowerPoint بتتحول لـ PDF والعكس؛ وفي ملفات الـ PDF المعقدة أو المصوّرة بيتم استخراج النص أو وضع الصفحات كصور داخل Word/PowerPoint.</p>
+      </div>
+    </section>
+  </div>
+  <div id="flOv" class="flov" hidden role="dialog" aria-modal="true" aria-label="جاري التحويل">
+    <div class="flbox">
+      <b id="flOvT">جاري التحويل...</b>
+      <div class="flpct" id="flOvP">0%</div>
+      <div class="fltrack"><i id="flOvB"></i></div>
+      <div class="flsub" id="flOvS"></div>
+      <button type="button" class="qa" id="flOvMin" style="align-self:center;margin-top:4px">إخفاء وإكمال في الأسفل</button>
+    </div>
+  </div>
+  <div id="flMini" class="flmini" hidden role="status" aria-live="polite">
+    <div class="row"><span id="flMiniT">جاري التحويل...</span><b id="flMiniP">0%</b></div>
+    <div class="fltrack"><i id="flMiniB"></i></div>
   </div>
 
   <div id="vProg" hidden>
@@ -1055,13 +1146,13 @@ html.nsopen,html.nsopen body{overflow:hidden}
     <section class="count" aria-label="عداد امتحان الميد"><div class="t" id="ex_midT"></div><div id="ex_midB"></div></section>
     <section class="list" aria-label="محاضرات امتحان الميد"><div class="wk wkx"><button type="button" class="wkt" id="exMidT" aria-expanded="false"><b class="chev shut" aria-hidden="true"></b><span>محاضرات الميد</span></button><small id="exMidN"></small></div><div id="exMidW" hidden><div class="cols ex"><span>مذاكرة</span><span>مراجعة</span></div><div id="exMidL"></div></div></section>
     <section class="count" aria-label="عداد امتحان الفاينل"><div class="t" id="ex_finT"></div><div id="ex_finB"></div></section>
-    <section class="list" aria-label="محاضرات امتحان الفاينل"><div class="wk wkx"><button type="button" class="wkt" id="exFinT" aria-expanded="false"><b class="chev shut" aria-hidden="true"></b><span>محاضرات الفاينل (باقي CNS)</span></button><small id="exFinN"></small></div><div id="exFinW" hidden><div class="cols ex"><span>مذاكرة</span><span>مراجعة</span></div><div id="exFinL"></div></div></section>
-    <section class="count" aria-label="عداد الامتحان العملي"><div class="t" id="ex_pracT"></div><div id="ex_pracB"></div></section>
-    <section class="list" aria-label="مواد الامتحان العملي"><div class="wk"><span>مواد العملي</span><small id="exPracN"></small></div><div id="exPracL"></div></section>
+    <section class="list" aria-label="محاضرات امتحان الفاينل"><div class="wk wkx"><button type="button" class="wkt" id="exFinT" aria-expanded="false"><b class="chev shut" aria-hidden="true"></b><span>محاضرات الفاينل (باقي ERD)</span></button><small id="exFinN"></small></div><div id="exFinW" hidden><div class="cols ex"><span>مذاكرة</span><span>مراجعة</span></div><div id="exFinL"></div></div></section>
+    <section class="count" aria-label="عداد امتحان EBM"><div class="t" id="ex_pracT"></div><div id="ex_pracB"></div></section>
+    <section class="list" aria-label="محاضرات EBM"><div class="wk"><span>محاضرات EBM</span><small id="exPracN"></small></div><div id="exPracL"></div></section>
   </div>
 
   <div id="vIndex" hidden>
-    <div class="idxbar"><button type="button" id="idxBack" aria-label="رجوع للرئيسية">→ رجوع</button><h2 id="idxTitle">CNS</h2></div>
+    <div class="idxbar"><button type="button" id="idxBack" aria-label="رجوع للرئيسية">→ رجوع</button><h2 id="idxTitle">ERD</h2></div>
   <section class="prog" aria-label="التقدم">
     <div class="top"><span id="ptext">0 من 0 محاضرة</span><span class="pct" id="pct">0%</span></div>
     <div class="bar two" role="progressbar" aria-label="تقدم المذاكرة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pbar"><i id="pfill"></i><i class="rv" id="rfill"></i></div>
@@ -1072,7 +1163,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
   <div class="kinds" id="kinds" role="tablist" aria-label="اختار القسم"><button type="button" role="tab" data-k="lec">المحاضرات <small id="kLec"></small></button><button type="button" role="tab" data-k="sec">العملي <small id="kSec"></small></button><button type="button" role="tab" data-k="bd" id="kBdBtn">الأوسمة <small id="bdCount"></small></button></div>
 
   <section class="list" id="list" aria-label="المحاضرات"></section>
-  <section class="list" id="bdPane" hidden aria-label="الأوسمة"><div class="pbody"><p class="hint" style="margin:0;text-align:center">الأوسمة بتتحسب على محاضرات CNS اللي بتعلّم عليها «مذاكرة».</p><div class="bgrid" id="bgrid"></div><p class="hint" id="bdNext" style="margin:6px 0 0;text-align:center"></p></div></section>
+  <section class="list" id="bdPane" hidden aria-label="الأوسمة"><div class="pbody"><p class="hint" style="margin:0;text-align:center">الأوسمة بتتحسب على محاضرات ERD اللي بتعلّم عليها «مذاكرة».</p><div class="bgrid" id="bgrid"></div><p class="hint" id="bdNext" style="margin:6px 0 0;text-align:center"></p></div></section>
   </div>
   <div id="badgeBar" role="status" hidden><span class="bbi" id="bbIcon" aria-hidden="true"></span><span class="bbt"><b id="bbTitle"></b><small id="bbSub"></small></span></div>
   <div id="undoBar" role="status" hidden><span class="uclock" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ur" cx="18" cy="18" r="15"/><circle class="uf" cx="18" cy="18" r="15"/><line class="uh" x1="18" y1="18" x2="18" y2="8"/></svg></span><span id="undoTxt"></span><button type="button" id="undoBtn">تراجع</button></div>
@@ -1082,33 +1173,100 @@ html.nsopen,html.nsopen body{overflow:hidden}
 (function(){
   var KEY="lectures-tracker-v2";
   var BATCHES=[
-  {id:"w1",week:"الأسبوع الأول",groups:[["Anatomy",["Lec(1): Anatomy of scalp, face and muscles of the head","Lec(2): Muscles of the neck"]],
-  ["Histology",["Lec(1): Nervous tissue","Lec(2): Central nervous system"]],
-  ["Physiology",["Lec(1): Cerebral Circulation and CSF Fluid","Lec(2): Basic functions of the synapses and neurotransmitters (I)","Lec(3): Basic functions of the synapses and neurotransmitters (II)","Lec(4): Somatosensory function"]],
-  ["Biochemistry",["Lec(1): Brain Metabolism"]]]},
-  {id:"w2",week:"الأسبوع الثاني",groups:[["Anatomy",["Lec(3): Nerves of the head & neck I","Lec(4): Nerves of the head & neck II","Lec(5): Blood supply & Lymphatic drainage of the head & neck","Lec(6): Contents of the orbit"]],
-  ["Histology",["Lec(3): Cerebral & Cerebellar cortex"]],
-  ["Physiology",["Lec(5): Physiology of pain I","Lec(6): Physiology of pain II","Lec(7): Stretch reflex I","Lec(8): Stretch reflex II","Lec(9): Sensory and motor areas of the cerebral cortex I","Lec(10): Sensory and motor areas of the cerebral cortex II","Lec(11): Cerebellum functions"]]]},
-  {id:"w3",week:"",groups:[["Anatomy",["Lec(7): Structure of the ear","Lec(8): Development of Head and Neck","Lec(9): Spinal cord I","Lec(10): Spinal cord II","Lec(11): Peripheral nervous system"]],["Physiology",["Lec(12): Functions of vestibular apparatus"]],["Pathology",["Lec(1): Infections of the central nervous system"]],["Histology",["Lec(4): Eye","Lec(5): The ear"]]]}];
-  BATCHES.push({id:"w4",week:"",groups:[
-  ["Anatomy",["Lec(12): Cerebrum I|h","Lec(13): Cerebrum II|h","Lec(14): Brainstem|h","Lec(15): Cerebellum|e","Lec(16): Visual Pathway|e","Lec(17): Blood supply of the brain|h","Lec(18): Meninges and ventricular system I|m","Lec(19): Meninges and ventricular system II|m","Lec(20): CNS Development|m","Lec(21): Auditory and vestibular pathways|e","Lec(22): Gustatory and olfactory pathways|e"]],
-  ["Physiology",["Lec(13): Basal ganglia|h","Lec(14): Thalamus, limbic system, Hypothalamus|m","Lec(15): ARAS, EEG & Physiology of sleep|m","Lec(16): Eye 1|e","Lec(17): Eye 2|e","Lec(18): Optical system of the Eye|e","Lec(19): Visual process|e","Lec(20): Light-Dark adaptation & color vision|e","Lec(21): Hearing mechanism|h","Lec(22): Chemical Senses|e"]],
-  ["Biochemistry",["Lec(2): Neurotransmitters|e","Lec(3)|m"]],
-  ["Pathology",["Lec(2&3): Tumors of CNS|h"]],
-  ["Microbiology",["Lec(1): Meningitis I|e","Lec(2): Meningitis & Encephalitis II|e","Lec(3): Brain Abscess & Poliomyelitis|m","Lec(4): Tetanus, Botulism, Prions|m","Lec(5): Infections of Eyes & Ear|m"]],
-  ["Parasitology",["Lec(1): Protozoa causing CNS diseases (I)|m","Lec(2): Protozoa causing CNS diseases (II)|m","Lec(3): Helminths causing CNS diseases (I)|m","Lec(4): Helminths causing CNS diseases (II)|e","Lec(5): Parasitic Infections of the Eye|m"]],
-  ["Pharmacology",["Lec(1): Antidepressants|h","Lec(2): Local Anaesthetics|m","Lec(3): Opioid Analgesics|h","Lec(4): Parkinsonism|m","Lec(5): Pharmacotherapy of Epilepsy|h","Lec(6): Sedative & Hypnotic Drugs|m"]],
-  ["Sections",["Section 1 Physiology|e","Cerebellum and Vestibular Apparatus Section|m","Eye and Ear Sections|e"]]]});
-  BATCHES.push({id:"w5",week:"",groups:[["Physiology",["Extra lecture: Memory & Learning"]]]});
-  var DT=[["Anatomy",/scalp/i,"h"],["Anatomy",/muscles of the neck/i,"m"],["Anatomy",/lymphatic/i,"m"],["Anatomy",/nerves of the head/i,"m"],["Anatomy",/orbit/i,"h"],["Anatomy",/structure of the ear/i,"m"],["Anatomy",/development of head/i,"m"],["Anatomy",/spinal cord/i,"h"],["Anatomy",/peripheral nervous/i,"e"],
-  ["Histology",/nervous tissue/i,"m"],["Histology",/central nervous/i,"e"],["Histology",/cortex/i,"m"],["Histology",/eye/i,"m"],["Histology",/ear/i,"m"],
-  ["Physiology",/cerebral circulation/i,"e"],["Physiology",/synapses/i,"e"],["Physiology",/somatosensory/i,"m"],["Physiology",/pain/i,"m"],["Physiology",/stretch reflex II/i,"h"],["Physiology",/stretch reflex I/i,"m"],["Physiology",/sensory and motor/i,"h"],["Physiology",/cerebellum functions/i,"h"],["Physiology",/vestibular/i,"m"],
-  ["Biochemistry",/brain metabolism/i,"e"],["Pathology",/infections/i,"e"]];
+  {id:"erd_v2_w1",week:"الأسبوع الأول",groups:[
+    ["Anatomy",[
+      "Lec(1): Anatomy of Endocrine Glands, Hypothalamus & Pituitary gland",
+      "Lec(2): Anatomy of Thyroid and parathyroid glands",
+      "Lec(3): Anatomy of Suprarenal Glands & Pancreas"
+    ]],
+    ["Histology",[
+      "Lec(1): Overview of Histology of Endocrine glands"
+    ]],
+    ["Physiology",[
+      "Lec(1): Introduction to Endocrinology",
+      "Lec(2): Adenohypophyseal Hormones",
+      "Lec(3): Posterior Pituitary Hormones"
+    ]],
+    ["Biochemistry",[
+      "Lec(1): Signal transduction and mechanism of action of hormones",
+      "Lec(2): Insulin and Glucagon"
+    ]]
+  ]},
+  {id:"erd_v2_rest",week:"باقي المواد",groups:[
+    ["Anatomy",[
+      "Lec(4): Anatomy of male reproductive system",
+      "Lec(5): Anatomy of Female reproductive system",
+      "Lec(6): Genital System development",
+      "Lec(7): Development of male reproductive system",
+      "Lec(8): Embryology of Female genital system",
+      "Lec(9): Anatomy of the Pelvis",
+      "Lec(10): Anatomy of the Perineum"
+    ]],
+    ["Histology",[
+      "Lec(2): Histology of Male genital system 1",
+      "Lec(3): Histology of Male genital system 2",
+      "Lec(4): Histology of Female genital system"
+    ]],
+    ["Physiology",[
+      "Lec(4): Thyroid hormones",
+      "Lec(5): Hormonal control of calcium metabolism",
+      "Lec(6): Normal function of adrenal gland",
+      "Lec(7): Endocrine Pancreas",
+      "Lec(8): The Male reproductive physiology",
+      "Lec(9): The Female Reproductive System and Ovarian cycle",
+      "Lec(10): Menstrual Cycle, Ovarian hormones, Physiology Of Puberty And Menopause",
+      "Lec(11): Physiology Of Pregnancy, Labour And Lactation"
+    ]],
+    ["Biochemistry",[
+      "Lec(3): Biochemistry of male & female reproduction"
+    ]],
+    ["Microbiology",[
+      "Lec(1): Immunological base of endocrine diseases",
+      "Lec(2): Non-sexual female genital system diseases",
+      "Lec(3): Sexual transmitted diseases 1",
+      "Lec(4): Sexual transmitted diseases 2",
+      "Lec(5): Congenital diseases 1",
+      "Lec(6): Congenital diseases 2"
+    ]],
+    ["Parasitology",[
+      "Lec(1): Congenital transmitted parasites",
+      "Lec(2): Sexually transmitted parasites"
+    ]],
+    ["Pathology",[
+      "Lec(1): Pituitary Gland",
+      "Lec(2): Pathology of thyroid & parathyroid glands I",
+      "Lec(3): Pathology of thyroid & parathyroid glands II",
+      "Lec(4): Adrenal Gland Tumours",
+      "Lec(5): Diseases of the prostate",
+      "Lec(6): Diseases of the Testis",
+      "Lec(7): Inflammatory lesions of female genital tract , tumours of vulva, vagina, cervix",
+      "Lec(8): Pathology of the uterus",
+      "Lec(9): Ovarian Pathology",
+      "Lec(10): Pathology of trophoblastic diseases",
+      "Lec(11): Diseases Of The Breast",
+      "Lec(12): Carcinoma Of The Breast"
+    ]],
+    ["Pharmacology",[
+      "Lec(1): Hypothalamic and Anterior Pituitary Hormones",
+      "Lec(2): Thyroid Gland - 1",
+      "Lec(3): Thyroid Gland - 2",
+      "Lec(4): Corticosteroids",
+      "Lec(5): Diabetes Mellitus",
+      "Lec(6): Androgens",
+      "Lec(7): Female sex hormones"
+    ]]
+  ]}
+  ];
   var state={items:[],date:"",seeded:[]};
-  try{var sv=localStorage.getItem(KEY);if(sv){var p=JSON.parse(sv);if(p&&Array.isArray(p.items)){state=p;if(!Array.isArray(state.seeded))state.seeded=["w1"];}else if(p&&p.v>=3){state._down=p;}}}catch(e){}
+  try{var sv=localStorage.getItem(KEY);if(sv){var p=JSON.parse(sv);if(p&&Array.isArray(p.items)){state=p;if(!Array.isArray(state.seeded))state.seeded=[];}else if(p&&p.v>=3){state._down=p;}}}catch(e){}
+  function uid(){return "i"+Math.random().toString(36).slice(2,9)}
+  if(state.seeded.indexOf("erd_v2_w1")<0){
+    state.items=state.items.filter(function(it){return it.blk&&it.blk!=="CNS"&&it.blk!=="ERD";});
+    state._saveNow=true;
+  }
   BATCHES.forEach(function(bt){
     if(state.seeded.indexOf(bt.id)>-1)return;
-    bt.groups.forEach(function(g){g[1].forEach(function(nm0){var pr=nm0.split("|"),nm=pr[0];state.items.push({week:bt.week,subject:g[0],name:nm,d:pr[1]||"",done:bt.id==="w1"&&g[0]==="Histology"&&nm.indexOf("Lec(1)")===0});});});
+    bt.groups.forEach(function(g){g[1].forEach(function(nm0){var pr=nm0.split("|"),nm=pr[0];state.items.push({id:uid(),blk:"ERD",kind:"lec",week:bt.week,subject:g[0],name:nm,d:"",done:false});});});
     state.seeded.push(bt.id);
   });
   if(state._down){
@@ -1122,55 +1280,25 @@ html.nsopen,html.nsopen body{overflow:hidden}
     if(D.carried)state.carried=D.carried;if(D.collapsed)state.collapsed=D.collapsed;if(D.opts)state.opts=D.opts;if(D.loc)state.loc=D.loc;if(D.todayDay)state.todayDay=D.todayDay;
     state._saveNow=true;
   }
-  state.items=state.items.filter(function(it){
-    if(it.subject==="Sections")return false;
-    if(["Section 1 Physiology","Cerebellum and Vestibular Apparatus Section","Eye and Ear Sections"].indexOf(it.name)>-1)return false;
-    if(it.subject==="Biochemistry"&&/^Lec\(3\)\s*$/.test(it.name))return false;
-    return true;
-  });
-  state.items.forEach(function(it){if(!it.d){for(var i=0;i<DT.length;i++){if(DT[i][0]===it.subject&&DT[i][1].test(it.name)){it.d=DT[i][2];break;}}}});
-  var SECS=["Section 1 Physiology","Cerebellum and Vestibular Apparatus Section","Eye and Ear Sections"];
-  state.items.forEach(function(it){if(it.subject==="Physiology"&&SECS.indexOf(it.name)>-1)it.subject="Sections";});
-  var RENAME={"Anatomy|Cerebrum I":"Lec(12): Cerebrum I","Anatomy|Cerebrum II":"Lec(13): Cerebrum II","Anatomy|Brainstem":"Lec(14): Brainstem","Anatomy|Cerebellum":"Lec(15): Cerebellum","Anatomy|Visual Pathway":"Lec(16): Visual Pathway","Anatomy|Blood supply of the brain":"Lec(17): Blood supply of the brain","Anatomy|Meninges and ventricular system I":"Lec(18): Meninges and ventricular system I","Anatomy|Meninges and ventricular system II":"Lec(19): Meninges and ventricular system II","Anatomy|CNS Development":"Lec(20): CNS Development","Anatomy|Auditory and vestibular pathways":"Lec(21): Auditory and vestibular pathways","Anatomy|Gustatory and olfactory pathways":"Lec(22): Gustatory and olfactory pathways","Physiology|Basal ganglia":"Lec(13): Basal ganglia","Physiology|Thalamus, limbic system, Hypothalamus":"Lec(14): Thalamus, limbic system, Hypothalamus","Physiology|RAS and EEG":"Lec(15): RAS and EEG","Physiology|Eye 1":"Lec(16): Eye 1","Physiology|Eye 2":"Lec(17): Eye 2","Physiology|Optical system of the Eye":"Lec(18): Optical system of the Eye","Physiology|Visual process":"Lec(19): Visual process","Physiology|Light-Dark adaptation & color vision":"Lec(20): Light-Dark adaptation & color vision","Physiology|Hearing mechanism":"Lec(21): Hearing mechanism","Physiology|Chemical Senses":"Lec(22): Chemical Senses"};
-  state.items.forEach(function(it){var r=RENAME[it.subject+"|"+it.name];if(r)it.name=r;});
-  state.items.forEach(function(it){if(it.subject==="Physiology"&&/^Lec\(15\):\s*RAS and EEG\s*$/.test(it.name))it.name="Lec(15): ARAS, EEG & Physiology of sleep";});
-  (function(){
-    var ix=-1;state.items.forEach(function(it,i){if(ix<0&&it.subject==="Parasitology"&&/^Lec\(1&2\):\s*Protozoa/i.test(it.name||""))ix=i;});
-    if(ix<0)return;
-    var c=state.items[ix];c.name="Lec(1): Protozoa causing CNS diseases (I)";
-    if(state.items.some(function(x){return x.subject==="Parasitology"&&/^Lec\(2\):\s*Protozoa/i.test(x.name||"");}))return;
-    var n={};for(var k in c)n[k]=c[k];n.id=uid();n.name="Lec(2): Protozoa causing CNS diseases (II)";
-    state.items.splice(ix+1,0,n);
-  })();
   if(!state.opts||typeof state.opts!=="object")state.opts={streak:true,hideDone:false,streakSet:true};
   if(!state.opts.streakSet){state.opts.streak=true;state.opts.streakSet=true;}
-  function uid(){return "i"+Math.random().toString(36).slice(2,9)}
-  var ANUM={"peripheral nervous system":13,"brainstem":14,"cerebrum i":15,"cerebrum ii":16,"cerebellum":17,"visual pathway":18,"blood supply of the brain":19,"meninges and ventricular system i":20,"meninges and ventricular system ii":21,"cns development":22,"auditory and vestibular pathways":23,"gustatory and olfactory pathways":24};
-  state.items.forEach(function(it){
-    if(it.subject!=="Anatomy")return;
-    var m=/^Lec\(\d+\):\s*(.*)$/.exec(it.name||"");if(!m)return;
-    var k=m[1].toLowerCase().replace(/\s+/g," ").trim();
-    if(ANUM[k]!==undefined)it.name="Lec("+ANUM[k]+"): "+m[1];
-  });
-  state.items.forEach(function(it){if(!it.id)it.id=uid();if(it.week!=="الأسبوع الأول"&&it.week!=="الأسبوع الثاني"&&it.week!=="الأسبوع الثالث")it.week="الأسبوع السابع";if(it.week==="الأسبوع الثاني"&&it.subject==="Physiology"&&/^Lec\((9|10|11)\)/.test(it.name))it.week="الأسبوع السابع";
-    var W3=[["Anatomy",/^Lec\((7|8|9|10)\)/],["Physiology",/^Lec\((9|10|11|12)\)/],["Pathology",/^Lec\(1\)/],["Biochemistry",/^Lec\(2\)/]];
-    if(it.week!=="الأسبوع الأول"&&it.week!=="الأسبوع الثاني"){it.week="الأسبوع السابع";W3.forEach(function(w){if(it.subject===w[0]&&w[1].test(it.name))it.week="الأسبوع الثالث";});
-      var W4=[["Anatomy",/^Lec\((13|14|15|16)\)/],["Physiology",/^Lec\((13|14)\)/],["Histology",/^Lec\((4|5)\)/],["Microbiology",/^Lec\((1|2)\)/]];
-      W4.forEach(function(w){if(it.subject===w[0]&&w[1].test(it.name))it.week="الأسبوع الرابع";});
-      var W5=[["Anatomy",/:\s*(Cerebellum|Meninges and ventricular system)/i],["Physiology",/ARAS, EEG|^Extra lecture/i],["Microbiology",/Tetanus/i],["Pharmacology",/Antidepressants/i],["Parasitology",/Protozoa/i]];
-      W5.forEach(function(w){if(it.subject===w[0]&&w[1].test(it.name))it.week="الأسبوع الخامس";});
-      var W6=[["Anatomy",/Blood supply of the brain|CNS Development/i],["Physiology",/\bEye\b|Optical system/i],["Pharmacology",/Local Anaesthetic|Opioid/i],["Pathology",/Tumors/i],["Microbiology",/Brain Abscess/i],["Parasitology",/Helminths/i]];
-      W6.forEach(function(w){if(it.subject===w[0]&&w[1].test(it.name))it.week="الأسبوع السادس";});}
-  });
-  state.items.forEach(function(it){if(!it.blk){it.blk="CNS";it.kind="lec";}});
-  var IDP_SECS=[["1st Section : Epidemiology & Data management","https://t.me/c/3901324815/28"],["2nd Section : Research design ( Observational studies )","https://t.me/c/3901324815/29"],["3rd Section : Research design ( Interventional studies )","https://t.me/c/3901324815/30"],["4th Section : Bias and Confounding","https://t.me/c/3901324815/35"]];
-  IDP_SECS.forEach(function(d){var f=state.items.filter(function(x){return x.blk==="IDP"&&x.name===d[0]})[0];if(f)f.url=d[1];else state.items.push({id:uid(),blk:"IDP",kind:"sec",week:"",subject:"",name:d[0],d:"",done:false,url:d[1]});});
-  var IDP_NOTES={
-    "1st Section : Epidemiology & Data management":{t:"مهم نعرف خطوات الريسيرش مرتبة",l:["Criteria of research question","Objectives of each study design","Types of sampling especially random sampling"]},
-    "2nd Section : Research design ( Observational studies )":{t:"لو جات مسألة مش مطلوب ناتج نهائي كفاية بس تعوض فى البسط والمقام يعنى مش محتاجين آلة حاسبة"},
-    "3rd Section : Research design ( Interventional studies )":{l:["Stages and phases of RCT مهمة","Blinding","Types of different design"]},
-    "4th Section : Bias and Confounding":{t:"كفاية تذاكروا منه الbias جزء الconfounding مش داخل فى امتحان العملي"}
-  };
+  state.items.forEach(function(it){if(!it.id)it.id=uid();if(!it.blk){it.blk="ERD";it.kind="lec";}});
+  if(state.seeded.indexOf("ebm_v1")<0){
+    state.items=state.items.filter(function(it){return it.blk!=="IDP";});
+    var EBM_LECS=[
+      "Lec(1): Introduction to EBM",
+      "Lec(2): Basic Steps of evidence-based medicine",
+      "Lec(3): Systematic Review and Meta-analysis",
+      "Lec(4): Scientific writing (Critical writing)",
+      "Lec(5): Critical appraisal"
+    ];
+    EBM_LECS.forEach(function(nm){
+      state.items.push({id:uid(),blk:"EBM",kind:"lec",week:"",subject:"",name:nm,d:"",done:false});
+    });
+    state.seeded.push("ebm_v1");
+    state._saveNow=true;
+  }
+  var IDP_NOTES={};
   var ntBtn=null;
   function ntClose(){var b=document.getElementById("ntBox");if(b)b.remove();if(ntBtn){try{ntBtn.setAttribute("aria-expanded","false");}catch(e){}}ntBtn=null;}
   function ntOpen(btn,name){
@@ -1243,8 +1371,8 @@ html.nsopen,html.nsopen body{overflow:hidden}
     try{b.focus();}catch(e){}
   }
   function chkAll(it){
-    var bk=it.blk||"CNS",k=it.kind||"lec";if(k!=="lec"&&k!=="sec")return;
-    var l=state.items.filter(function(x){return (x.blk||"CNS")===bk&&(x.kind||"lec")===k;});
+    var bk=it.blk||"ERD",k=it.kind||"lec";if(k!=="lec"&&k!=="sec")return;
+    var l=state.items.filter(function(x){return (x.blk||"ERD")===bk&&(x.kind||"lec")===k;});
     if(l.length&&l.every(function(x){return x.done;}))setTimeout(function(){party(k);},300);
   }
   if(!Array.isArray(state.today))state.today=[];
@@ -1278,26 +1406,26 @@ html.nsopen,html.nsopen body{overflow:hidden}
   if(!state.notes||typeof state.notes!=="object")state.notes={};
   if(!Array.isArray(state.plans))state.plans=[];
   if(!state.aud||typeof state.aud!=="object")state.aud={};
-  (function(a){if(!Array.isArray(a.items))a.items=[];if(!Array.isArray(a.folders))a.folders=[];if(!a.skip)a.skip=10;if(!a.rate)a.rate=1;if(!a.fsel)a.fsel="all";if(!a.last)a.last="";})(state.aud);
+  (function(a){if(!Array.isArray(a.items))a.items=[];if(!Array.isArray(a.folders))a.folders=[];if(!a.skip)a.skip=10;if(!a.rate)a.rate=1;if(!a.fsel)a.fsel="all";if(!a.last)a.last="";if(!a.denoise)a.denoise="off";})(state.aud);
   if(!state.me||typeof state.me!=="object")state.me={u:"",ok:false};
   if(!state.quran||typeof state.quran!=="object")state.quran={};
   if(!Array.isArray(state.quran.wird))state.quran.wird=[];
   if(!Array.isArray(state.quran.items))state.quran.items=[];
   state.items.forEach(function(it){if(it.rev&&!it.rc)it.rc=1;if(!it.rev)it.rc=0;});
-  state.date="2026-11-02";
+  state.date="2027-01-04";
   var xSg=null;function xSig(){return JSON.stringify([state.quran,state.diary,state.lb,state.today,state.review,state.revDay,state.badges]);}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}try{if(window.LT&&!window.LT.quiet&&typeof window.LT.onSave==="function")window.LT.onSave();}catch(e){}
     try{undoCheck();}catch(e){}}
   var $=function(id){return document.getElementById(id)};
 
-  var curBlk="CNS",curView="home";
-  function ofBlk(b){return state.items.filter(function(it){return (it.blk||"CNS")===b;});}
-  function blkDate(b){return b==="IDP"?IDP:state.date;}
+  var curBlk="ERD",curView="home";
+  function ofBlk(b){return state.items.filter(function(it){return (it.blk||"ERD")===b;});}
+  function blkDate(b){return b==="EBM"?IDP:state.date;}
   /* لون لكل مادة */
   var SUBJC={"Anatomy":"#4a6b87","Physiology":"#3fa866","Microbiology":"#3f6650","Histology":"#c9ad7a","Pathology":"#d64545","Pharmacology":"#2f7de1","Biochemistry":"#8250d6","Parasitology":"#ef8a2a"};
   function hexA(h,a){var n=parseInt(h.slice(1),16);return "rgba("+(n>>16&255)+","+(n>>8&255)+","+(n&255)+","+a+")";}
   function setSc(el,subject){var c=SUBJC[subject];if(!c||!el)return;el.style.setProperty("--sc",c);el.style.setProperty("--sct",hexA(c,.17));el.classList.add("sc");}
-  function tagOf(it){return it.subject||(it.blk==="IDP"?"IDP":"");}
+  function tagOf(it){return it.subject||(it.blk==="EBM"?"EBM":"");}
   var LINKSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>';
   var restNote=false;
   var openWk={};
@@ -1305,7 +1433,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
   function renderKinds(){
     var cur=ofBlk(curBlk),nl=cur.filter(function(it){return (it.kind||"lec")==="lec"}).length;
     $("kLec").textContent=nl;$("kSec").textContent=cur.length-nl;
-    var three=curBlk==="CNS";$("kBdBtn").hidden=!three;$("kinds").className="kinds"+(three?" three":"");
+    var three=curBlk==="ERD";$("kBdBtn").hidden=!three;$("kinds").className="kinds"+(three?" three":"");
     Array.prototype.forEach.call(document.querySelectorAll("#kinds button"),function(b){b.setAttribute("aria-selected",b.dataset.k===curKind?"true":"false");});
   }
   function renderList(){
@@ -1318,14 +1446,14 @@ html.nsopen,html.nsopen body{overflow:hidden}
     var hd=document.createElement("div");hd.className="cols";hd.innerHTML="<span>مذاكرة</span><span>مراجعة</span>";el.appendChild(hd);
     var weeks=[],seen={};
     state.items.forEach(function(it,i){
-      if((it.blk||"CNS")!==curBlk||(it.kind||"lec")!==curKind)return;
-      var w=curBlk==="IDP"?"":(it.week||"الأسبوع السابع");if(!seen[w]){seen[w]={name:w,subs:[],idx:{}};weeks.push(seen[w]);}
+      if((it.blk||"ERD")!==curBlk||(it.kind||"lec")!==curKind)return;
+      var w=curBlk==="EBM"?"":(it.week||"الأسبوع السابع");if(!seen[w]){seen[w]={name:w,subs:[],idx:{}};weeks.push(seen[w]);}
       var g=seen[w],sj=it.subject||"";if(!g.idx[sj]){g.idx[sj]={name:sj,list:[]};g.subs.push(g.idx[sj]);}
       g.idx[sj].list.push(i);
     });
-    var WORD=["الأسبوع الأول","الأسبوع الثاني","الأسبوع الثالث","الأسبوع الرابع","الأسبوع الخامس","الأسبوع السادس","الأسبوع السابع","المحاضرات","السكاشن"];
+    var WORD=["الأسبوع الأول","باقي المواد","المحاضرات","السكاشن"];
     weeks.sort(function(a,b){var i=WORD.indexOf(a.name),j=WORD.indexOf(b.name);return (i<0?98:i)-(j<0?98:j)});
-    var ORDER=["Anatomy","Physiology","Histology","Pathology","Biochemistry","Microbiology","Parasitology","Pharmacology","Sections"];
+    var ORDER=["Anatomy","Histology","Physiology","Biochemistry","Microbiology","Parasitology","Pathology","Pharmacology","Sections"];
     weeks.forEach(function(g){g.subs.sort(function(a,b){var i=ORDER.indexOf(a.name),j=ORDER.indexOf(b.name);return (i<0?99:i)-(j<0?99:j)});});
     weeks.forEach(function(g){
       var all=[];g.subs.forEach(function(x){all=all.concat(x.list)});
@@ -1337,14 +1465,14 @@ html.nsopen,html.nsopen body{overflow:hidden}
         tg.innerHTML='<b class="chev'+(open?"":" shut")+'" aria-hidden="true"></b><span></span>';tg.lastChild.textContent=g.name;
         tg.addEventListener("click",function(){openWk[g.name]=!openWk[g.name];renderList();});
         h.appendChild(tg);
-        if(g.name==="باقي الأسابيع"){
-          var tb=document.createElement("button");tb.type="button";tb.className="tip";tb.textContent="!";tb.setAttribute("aria-label","ملاحظة عن باقي الأسابيع");tb.setAttribute("aria-expanded",restNote?"true":"false");
+        if(g.name==="باقي المواد"){
+          var tb=document.createElement("button");tb.type="button";tb.className="tip";tb.textContent="!";tb.setAttribute("aria-label","ملاحظة عن تقسيمة المواد");tb.setAttribute("aria-expanded",restNote?"true":"false");
           tb.addEventListener("click",function(){restNote=!restNote;renderList();});
           h.appendChild(tb);
         }
         var sm=document.createElement("small");sm.textContent=all.length?dn+" من "+all.length:"";h.appendChild(sm);
         el.appendChild(h);
-        if(g.name==="باقي الأسابيع"&&restNote){var nt=document.createElement("div");nt.className="tipbox";nt.textContent="هيتحدث إن شاء الله";el.appendChild(nt);}
+        if(g.name==="باقي المواد"&&restNote){var nt=document.createElement("div");nt.className="tipbox";nt.textContent="هيتم تحديثها بناءا على الأسابيع خلال مدة البلوك إن شاء الله";el.appendChild(nt);}
         if(!open)return;
       }
       if(!g.subs.length){var em=document.createElement("div");em.className="empty";em.textContent="المحاضرات هتتضاف قريبًا إن شاء الله.";el.appendChild(em);}
@@ -1372,7 +1500,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
           nm.addEventListener("click",function(){cb.click();});
           col.appendChild(nm);
           row.appendChild(c1);row.appendChild(c2);row.appendChild(col);var dc=difChip(it);if(dc)row.appendChild(dc);if((it.rc||0)>0){var rb=document.createElement("span");rb.className="rcb";rb.textContent=it.rc;rb.setAttribute("aria-label","راجعتها "+it.rc+" مرة");row.appendChild(rb);}row.appendChild(noteBtn(it));
-          if(it.blk==="IDP"&&IDP_NOTES[it.name]){var nb=document.createElement("button");nb.type="button";nb.className="ntip";nb.textContent="!";nb.setAttribute("aria-label","ملاحظات الدكتورة — "+it.name);nb.setAttribute("aria-expanded","false");nb.addEventListener("click",function(e){e.stopPropagation();ntOpen(nb,it.name);});row.appendChild(nb);}
+          if(it.blk==="EBM"&&IDP_NOTES[it.name]){var nb=document.createElement("button");nb.type="button";nb.className="ntip";nb.textContent="!";nb.setAttribute("aria-label","ملاحظات الدكتورة — "+it.name);nb.setAttribute("aria-expanded","false");nb.addEventListener("click",function(e){e.stopPropagation();ntOpen(nb,it.name);});row.appendChild(nb);}
           if(it.url){var ln=document.createElement("a");ln.className="lnk";ln.href=it.url;ln.target="_blank";ln.rel="noopener noreferrer";ln.setAttribute("aria-label","افتح ملف "+it.name);ln.innerHTML=LINKSVG;row.appendChild(ln);}
           el.appendChild(row);
         });
@@ -1455,7 +1583,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
     if(m==="t"&&!$("nsTx").value)setTimeout(function(){try{$("nsTx").focus();}catch(e){}},250);
   }
   /* الصوتيات: مشغّل + مكتبة + تقسيمات (الملفات بتتحفظ على جهازك في IndexedDB) */
-  var AU={el:null,url:"",cur:"",drag:false,pt:0},AU_RATES=[0.25,0.5,0.75,1,1.25,1.5,1.75,2,2.25,2.5,2.75,3],AU_SKIPS=[5,10,15,30],AUDB=null;
+  var AU={el:null,url:"",cur:"",drag:false,pt:0,fx:null},AU_RATES=[0.25,0.5,0.75,1,1.25,1.5,1.75,2,2.25,2.5,2.75,3],AU_SKIPS=[5,10,15,30],AU_DN=[["off","عادي"],["soft","تنقية خفيفة"],["strong","عزل قوي"]],AUDB=null;
   function aS(){return state.aud;}
   function adbOpen(){return new Promise(function(res,rej){if(AUDB)return res(AUDB);if(!window.indexedDB)return rej(new Error("no idb"));var r=indexedDB.open("mnj-audio",1);r.onupgradeneeded=function(){r.result.createObjectStore("f");};r.onsuccess=function(){AUDB=r.result;res(AUDB);};r.onerror=function(){rej(r.error);};});}
   function adbTx(mode,fn){return adbOpen().then(function(db){return new Promise(function(res,rej){var tx=db.transaction("f",mode),rq=fn(tx.objectStore("f"));tx.oncomplete=function(){res(rq&&rq.result);};tx.onerror=function(){rej(tx.error);};tx.onabort=function(){rej(tx.error);};});});}
@@ -1474,7 +1602,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
       if(Date.now()-AU.pt>5000){it.pos=e.currentTime;AU.pt=Date.now();auSave();}
     });
     e.addEventListener("loadedmetadata",function(){var it=auItem(AU.cur);if(!it)return;it.dur=e.duration;if(it.pos&&it.pos<e.duration-1)e.currentTime=it.pos;e.playbackRate=aS().rate;try{e.preservesPitch=true;}catch(x){}$("auDur").textContent=auFmt(e.duration);auSave();auDraw();});
-    e.addEventListener("play",auPlayUI);e.addEventListener("pause",function(){var it=auItem(AU.cur);if(it){it.pos=e.currentTime;auSave();}auPlayUI();});
+    e.addEventListener("play",function(){if(aS().denoise!=="off")auFxApply();auPlayUI();});e.addEventListener("pause",function(){var it=auItem(AU.cur);if(it){it.pos=e.currentTime;auSave();}auPlayUI();});
     e.addEventListener("ended",function(){var it=auItem(AU.cur);if(it){it.pos=0;auSave();}auStep(1,true);});
   }
   function auPlayUI(){var e=AU.el,pl=$("auPlay");if(!pl)return;pl.textContent=(e&&!e.paused)?"⏸":"▶";pl.setAttribute("aria-label",(e&&!e.paused)?"إيقاف مؤقت":"تشغيل");auDraw();}
@@ -1513,12 +1641,59 @@ html.nsopen,html.nsopen body{overflow:hidden}
   }
   function auSetRate(r){aS().rate=r;auSave();if(AU.el)AU.el.playbackRate=r;auDraw();}
   function auSetSkip(n){n=Math.max(1,Math.min(300,Math.round(+n)||10));aS().skip=n;auSave();auDraw();}
+  function auFxEnsure(){
+    if(AU.fx)return AU.fx;
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC||!AU.el)return null;
+    try{
+      var ctx=new AC(),src=ctx.createMediaElementSource(AU.el);
+      var dry=ctx.createGain(),wet=ctx.createGain();
+      var hp=ctx.createBiquadFilter();hp.type="highpass";hp.Q.value=0.8;
+      var notch=ctx.createBiquadFilter();notch.type="peaking";notch.frequency.value=420;notch.Q.value=0.9;
+      var peak=ctx.createBiquadFilter();peak.type="peaking";peak.frequency.value=1950;peak.Q.value=1.0;
+      var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.Q.value=0.75;
+      var comp=ctx.createDynamicsCompressor();
+      var make=ctx.createGain();
+      src.connect(dry);dry.connect(ctx.destination);
+      src.connect(hp);hp.connect(notch);notch.connect(peak);peak.connect(lp);lp.connect(comp);comp.connect(make);make.connect(wet);wet.connect(ctx.destination);
+      AU.fx={ctx:ctx,dry:dry,wet:wet,hp:hp,notch:notch,peak:peak,lp:lp,comp:comp,make:make};
+      return AU.fx;
+    }catch(e){return null;}
+  }
+  function auFxApply(){
+    var m=aS().denoise||"off";
+    if(m==="off"&&!AU.fx)return;
+    var fx=auFxEnsure();if(!fx)return;
+    if(fx.ctx.state==="suspended")try{fx.ctx.resume();}catch(e){}
+    var t=fx.ctx.currentTime;
+    if(m==="off"){
+      fx.dry.gain.setValueAtTime(1,t);fx.wet.gain.setValueAtTime(0,t);return;
+    }
+    fx.dry.gain.setValueAtTime(0,t);fx.wet.gain.setValueAtTime(1,t);
+    if(m==="soft"){
+      fx.hp.frequency.setValueAtTime(130,t);
+      fx.notch.gain.setValueAtTime(-2.5,t);
+      fx.peak.frequency.setValueAtTime(2000,t);fx.peak.gain.setValueAtTime(3.5,t);
+      fx.lp.frequency.setValueAtTime(5200,t);
+      fx.comp.threshold.setValueAtTime(-22,t);fx.comp.knee.setValueAtTime(18,t);fx.comp.ratio.setValueAtTime(3.5,t);fx.comp.attack.setValueAtTime(0.006,t);fx.comp.release.setValueAtTime(0.18,t);
+      fx.make.gain.setValueAtTime(1.18,t);
+    }else{
+      fx.hp.frequency.setValueAtTime(235,t);
+      fx.notch.gain.setValueAtTime(-4.5,t);
+      fx.peak.frequency.setValueAtTime(1900,t);fx.peak.gain.setValueAtTime(6.5,t);
+      fx.lp.frequency.setValueAtTime(3600,t);
+      fx.comp.threshold.setValueAtTime(-28,t);fx.comp.knee.setValueAtTime(16,t);fx.comp.ratio.setValueAtTime(6,t);fx.comp.attack.setValueAtTime(0.004,t);fx.comp.release.setValueAtTime(0.14,t);
+      fx.make.gain.setValueAtTime(1.38,t);
+    }
+  }
+  function auSetDenoise(m){aS().denoise=m;auSave();auFxApply();auDraw();}
   function auChips(box,vals,sel,fn,lab){box.innerHTML="";vals.forEach(function(v){var b=document.createElement("button");b.type="button";b.textContent=lab(v);b.setAttribute("aria-pressed",sel(v)?"true":"false");b.addEventListener("click",function(){fn(v);});box.appendChild(b);});}
   function auDraw(){
     var a=aS(),it=auItem(AU.cur);
     $("auBkN").textContent=a.skip;$("auFwN").textContent=a.skip;$("auSkN").value=a.skip;
     auChips($("auRates"),AU_RATES,function(v){return v===a.rate;},auSetRate,function(v){return v===1?"عادي":v+"×";});
     auChips($("auSk"),AU_SKIPS,function(v){return v===a.skip;},auSetSkip,function(v){return String(v);});
+    auChips($("auDenoise"),AU_DN,function(v){return v[0]===(a.denoise||"off");},function(v){auSetDenoise(v[0]);},function(v){return v[1];});
     $("auT").textContent=it?it.title:"اختار ملف صوت علشان تشغّله";
     var fo=it&&it.fid?a.folders.filter(function(f){return f.id===it.fid;})[0]:null;$("auF").textContent=it?(fo?fo.name:"بدون تقسيمة"):"";
     var pl=$("auPlay");pl.textContent=(AU.el&&!AU.el.paused)?"⏸":"▶";
@@ -1614,43 +1789,87 @@ html.nsopen,html.nsopen body{overflow:hidden}
     $("pkQ").addEventListener("input",function(){if(PK.draw)PK.draw();});
     $("pkOk").addEventListener("click",function(){var keys=[];state.items.forEach(function(it){var k=lkey(it);if(PK.set[k]&&plElig(it,PK.mode))keys.push(k);});close();if(PK.cb)PK.cb(keys);});
   }
+  var PLPK_BLK=null,PLPK_KIND=null,PLPK_SUBJ=null;
   function plPick(sel,title,mode,cb){
-    plPickBuild();var o=$("pkh"),EM=plExamOf();PK.set={};sel.forEach(function(k){PK.set[k]=1;});PK.cb=cb;PK.mode=mode;PK.tab="all";
+    plPickBuild();var o=$("pkh");PK.set={};sel.forEach(function(k){PK.set[k]=1;});PK.cb=cb;PK.mode=mode;PLPK_BLK=null;PLPK_KIND=null;PLPK_SUBJ=null;
     function cnt(){var n=0;state.items.forEach(function(it){if(PK.set[lkey(it)]&&plElig(it,mode))n++;});$("pkOk").textContent="تم ("+n+" مختارة)";}
-    var SEC=[["mid","📘 محاضرات الميد"],["fin","📗 محاضرات الفاينل"],["oth","📙 محاضرات تانية"]];
     PK.draw=function(){
-      var q=$("pkQ").value.trim().toLowerCase(),L=$("pkL"),any=false;L.innerHTML="";
-      var tb=$("pkTabs");tb.innerHTML="";
-      [["all","الكل"],["mid","الميد"],["fin","الفاينل"]].forEach(function(t){var b=document.createElement("button");b.type="button";b.textContent=t[1];b.setAttribute("aria-pressed",PK.tab===t[0]?"true":"false");b.addEventListener("click",function(){PK.tab=t[0];PK.draw();});tb.appendChild(b);});
-      SEC.forEach(function(sc){
-        if(PK.tab!=="all"&&PK.tab!==sc[0])return;
-        if(state.hideMid&&sc[0]==="mid")return;
-        var groups=[],seen={};
-        if(sc[0]==="oth"){
-          state.items.forEach(function(it){if(EM[lkey(it)])return;var s=it.subject||"أخرى";if(!seen[s]){seen[s]=[];groups.push([s,seen[s]]);}seen[s].push(it);});
-        }else{
-          var by=exItems(sc[0]);EX_SUBJ.forEach(function(s){if(by[s]&&by[s].length)groups.push([s,by[s].slice().sort(function(a,b){return a.n-b.n;}).map(function(x){return x.it;})]);});
-        }
-        var rows=[];
-        groups.forEach(function(g){
-          var l=g[1].filter(function(it){return plElig(it,mode)&&(!q||((it.name||"")+" "+(it.subject||"")).toLowerCase().indexOf(q)>=0);});
-          if(l.length)rows.push([g[0],l]);
+      var q=$("pkQ").value.trim().toLowerCase(),L=$("pkL"),tb=$("pkTabs");L.innerHTML="";tb.innerHTML="";
+      var elig=state.items.filter(function(it){return plElig(it,mode)&&!(state.hideMid&&isMid(it));});
+      if(q){
+        var hits=elig.filter(function(it){return ((it.name||"")+" "+(it.subject||"")+" "+(it.blk||"")).toLowerCase().indexOf(q)>=0;});
+        if(!hits.length){L.appendChild(qEl("div","empty","مفيش نتائج مطابقة للبحث."));return;}
+        hits.forEach(function(it){
+          var k=lkey(it),r=qEl("label","pkr"),c=document.createElement("input");c.type="checkbox";c.checked=!!PK.set[k];
+          c.addEventListener("change",function(){if(c.checked)PK.set[k]=1;else delete PK.set[k];cnt();});
+          r.appendChild(c);r.appendChild(qEl("span",null,it.name+(it.subject?" ("+it.subject+")":"")));L.appendChild(r);
         });
-        var total=0;rows.forEach(function(g){total+=g[1].length;});if(!total)return;any=true;
-        var hd=qEl("div","pksec"),all=qEl("button","qa","اختار الكل");all.type="button";hd.appendChild(qEl("span",null,sc[1]+" ("+total+")"));hd.appendChild(all);
-        all.addEventListener("click",function(){rows.forEach(function(g){g[1].forEach(function(it){PK.set[lkey(it)]=1;});});PK.draw();cnt();});L.appendChild(hd);
-        rows.forEach(function(g){
-          L.appendChild(qEl("div","pkg",g[0]));
-          g[1].forEach(function(it){
-            var k=lkey(it),r=qEl("label","pkr"),c=document.createElement("input");c.type="checkbox";c.checked=!!PK.set[k];
-            c.addEventListener("change",function(){if(c.checked)PK.set[k]=1;else delete PK.set[k];cnt();});
-            r.appendChild(c);r.appendChild(qEl("span",null,it.name));L.appendChild(r);
-          });
+        return;
+      }
+      if(PLPK_BLK){
+        var bk=qEl("button","qa","→ رجوع");bk.type="button";
+        bk.addEventListener("click",function(){if(PLPK_SUBJ!=null)PLPK_SUBJ=null;else if(PLPK_KIND)PLPK_KIND=null;else PLPK_BLK=null;PK.draw();});
+        tb.appendChild(bk);
+        var trail=PLPK_BLK+(PLPK_KIND?(PLPK_KIND==="lec"?" › محاضرات":" › العملي"):"")+(PLPK_SUBJ?" › "+PLPK_SUBJ:"");
+        tb.appendChild(qEl("span","tr",trail));
+      }
+      if(!PLPK_BLK){
+        var g=qEl("div","pk-opts");
+        ["ERD","EBM"].forEach(function(b){
+          var n=elig.filter(function(it){return (it.blk||"ERD")===b;}).length;
+          var btn=qEl("button","pk-opt");btn.type="button";
+          btn.appendChild(qEl("span",null,b));btn.appendChild(qEl("small",null,n?n+" متاحة":"مفيش"));
+          if(!n)btn.disabled=true;else btn.addEventListener("click",function(){PLPK_BLK=b;PK.draw();});
+          g.appendChild(btn);
         });
+        L.appendChild(g);
+        return;
+      }
+      var inBlk=elig.filter(function(it){return (it.blk||"ERD")===PLPK_BLK;});
+      if(!PLPK_KIND){
+        var g2=qEl("div","pk-opts");
+        [["lec","محاضرات"],["sec","العملي"]].forEach(function(k){
+          var n=inBlk.filter(function(it){return (it.kind||"lec")===k[0];}).length;
+          var btn=qEl("button","pk-opt");btn.type="button";
+          btn.appendChild(qEl("span",null,k[1]));btn.appendChild(qEl("small",null,n?n+" متاحة":"قريبًا"));
+          btn.addEventListener("click",function(){PLPK_KIND=k[0];PK.draw();});
+          g2.appendChild(btn);
+        });
+        L.appendChild(g2);
+        return;
+      }
+      var inKind=inBlk.filter(function(it){return (it.kind||"lec")===PLPK_KIND;});
+      if(PLPK_KIND==="sec"&&!inKind.length){
+        L.appendChild(qEl("div","empty","العملي هتتضاف قريبًا إن شاء الله."));
+        return;
+      }
+      if(PLPK_BLK==="ERD"&&PLPK_SUBJ==null){
+        var subs=[],scnt={};inKind.forEach(function(it){var s=it.subject||"";if(!scnt[s]){scnt[s]=0;subs.push(s);}scnt[s]++;});
+        subs.sort(function(a,b){var i=SUBJ_ORDER.indexOf(a),j=SUBJ_ORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j);});
+        if(!subs.length){L.appendChild(qEl("div","empty",mode==="s"?"مفيش محاضرات لسه ما اتذاكرتش هنا.":"لسه معلّمتش أي محاضرة إنها اتذاكرت."));return;}
+        var g3=qEl("div","pk-opts one");
+        subs.forEach(function(s){
+          var btn=qEl("button","pk-opt");btn.type="button";setSc(btn,s);
+          btn.appendChild(qEl("span",null,s||"بدون مادة"));btn.appendChild(qEl("small",null,scnt[s]+" متاحة"));
+          btn.addEventListener("click",function(){PLPK_SUBJ=s;PK.draw();});
+          g3.appendChild(btn);
+        });
+        L.appendChild(g3);
+        return;
+      }
+      var list=inKind.filter(function(it){return PLPK_BLK!=="ERD"||(it.subject||"")===PLPK_SUBJ;});
+      if(!list.length){L.appendChild(qEl("div","empty","مفيش حاجة متاحة هنا."));return;}
+      var hd=qEl("div","pksec"),all=qEl("button","qa","اختار الكل");all.type="button";
+      hd.appendChild(qEl("span",null,(PLPK_SUBJ||PLPK_BLK)+" ("+list.length+")"));hd.appendChild(all);
+      all.addEventListener("click",function(){list.forEach(function(it){PK.set[lkey(it)]=1;});PK.draw();cnt();});
+      L.appendChild(hd);
+      list.forEach(function(it){
+        var k=lkey(it),r=qEl("label","pkr"),c=document.createElement("input");c.type="checkbox";c.checked=!!PK.set[k];
+        c.addEventListener("change",function(){if(c.checked)PK.set[k]=1;else delete PK.set[k];cnt();});
+        r.appendChild(c);r.appendChild(qEl("span",null,it.name));L.appendChild(r);
       });
-      if(!any)L.appendChild(qEl("div","empty",mode==="s"?"مفيش محاضرات لسه ما اتذاكرتش هنا.":"لسه معلّمتش أي محاضرة إنها اتذاكرت."));
     };
-    $("pkT").textContent=title;$("pkH").textContent=mode==="s"?"هنا المحاضرات اللي لسه ما اتذاكرتش بس. اللي ذاكرتها قبل كده في الموقع بتظهر في «هراجع».":"هنا المحاضرات اللي علّمت إنها اتذاكرت بس. اللي لسه ما اتذاكرتش بتظهر في «هذاكر».";
+    $("pkT").textContent=title;$("pkH").textContent=mode==="s"?"هنا المحاضرات اللي لسه ما اتذاكرتش بس، متقسمة بالبلوك والمادة.":"هنا المحاضرات اللي علّمت إنها اتذاكرت بس، متقسمة بالبلوك والمادة.";
     $("pkQ").value="";o.hidden=false;document.documentElement.classList.add("nsopen");PK.draw();cnt();
   }
   function plListDraw(){
@@ -1672,31 +1891,154 @@ html.nsopen,html.nsopen body{overflow:hidden}
     });
     return ch;
   }
+  var PLDAY=null,PLLAST=null;
   function plDraw(){
     var p=plFind(PL.id);if(!p){PL.id="";renderPlan();return;}
     var M=plMap(),td=plToday();if(plSync(p,M))plSave();var st=plStats(p),box=$("plDays");box.innerHTML="";
+    var keys=Object.keys(p.days).sort();
+    if(!PLDAY||!p.days[PLDAY])PLDAY=p.days[td]?td:(keys[0]||null);
     $("plT").textContent=p.name||"جدول مذاكرة";
-    $("plPct").textContent=st.t?("خلّصت "+st.d+" من "+st.t+(st.d===st.t?" ✨":"")):"ضيف محاضرات لكل يوم من «＋ أضف»";
-    Object.keys(p.days).sort().forEach(function(k){
-      var d=p.days[k];if(!d.ok)d.ok={};
-      var card=qEl("div","plc"+(k===td?" td":"")),hd=qEl("div","plch");hd.appendChild(qEl("span",null,plLabel(k)));if(k===td)hd.appendChild(qEl("span","tdb","النهاردة"));card.appendChild(hd);
+    $("plPct").textContent=st.t?("خلّصت "+st.d+" من "+st.t+(st.d===st.t?" ✨":"")):"اختار أي يوم من التقويم تحت وضيف له محاضرات هذاكر وهراجع";
+
+    var wrap=qEl("div","plcal-wrap");
+    var wds=qEl("div","plcal-wds");
+    ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"].forEach(function(w){wds.appendChild(qEl("span",null,w));});
+    wrap.appendChild(wds);
+
+    var cal=qEl("div","plcal");
+    if(keys.length){
+      var firstDow=new Date(keys[0]+"T12:00:00").getDay();
+      for(var e=0;e<firstDow;e++)cal.appendChild(qEl("div","plcell emp"));
+      var cur=new Date(keys[0]+"T12:00:00"),end=new Date(keys[keys.length-1]+"T12:00:00");
+      while(cur<=end){
+        var k=plKey(cur),dow=cur.getDay(),d=p.days[k];
+        if(!d){cal.appendChild(qEl("div","plcell emp"));}
+        else{
+          var cls="plcell"+(k===td?" td":"")+(k===PLDAY?" sel":"")+(dow===5?" fri":"")+(dow===6?" sat":"");
+          var cell=document.createElement("button");cell.type="button";cell.className=cls;
+          cell.appendChild(qEl("span","plday",String(cur.getDate())));
+          var dots=qEl("div","pldots");
+          var sc=(d.s||[]).length,rc=(d.r||[]).length;
+          if(sc)dots.appendChild(qEl("span","pltag s",sc+" ذاكر"));
+          if(rc)dots.appendChild(qEl("span","pltag r",rc+" راجع"));
+          cell.appendChild(dots);
+          (function(dk){cell.addEventListener("click",function(){PLDAY=dk;plDraw();});})(k);
+          cal.appendChild(cell);
+        }
+        cur.setDate(cur.getDate()+1);
+      }
+    }
+    wrap.appendChild(cal);
+    box.appendChild(wrap);
+
+    if(PLDAY&&p.days[PLDAY]){
+      var d=p.days[PLDAY];if(!d.ok)d.ok={};
+      var det=qEl("div","pldet"),dh=qEl("div","pldeth");
+      dh.appendChild(qEl("span",null,plLabel(PLDAY)+(PLDAY===td?" · النهاردة":"")));
+      det.appendChild(dh);
       [["s","📖 هذاكر"],["r","🔁 هراجع"]].forEach(function(g){
-        var gk=g[0],blk=qEl("div","plg"),gh=qEl("div","plgh"),ad=qEl("button","qa","＋ أضف");ad.type="button";gh.appendChild(qEl("span",null,g[1]));gh.appendChild(ad);blk.appendChild(gh);
-        ad.addEventListener("click",function(){plPick(d[gk]||[],g[1]+" — "+plLabel(k),gk,function(keys){d[gk]=keys;Object.keys(d.ok).forEach(function(o){var q=o.split("|");if(q[0]===gk&&keys.indexOf(o.slice(2))<0)delete d.ok[o];});plSave();plDraw();});});
-        if(!(d[gk]||[]).length)blk.appendChild(qEl("div","plemp","فاضي"));
-        (d[gk]||[]).forEach(function(lk){
-          var it=M[lk];if(state.hideMid&&it&&isMid(it))return;var ok=!!d.ok[gk+"|"+lk],r=qEl("div","plr"+(ok?" dn":"")),tk=qEl("button"),tx=qEl("div","tx",it?it.name:lk.split("|").pop());
-          qTick(tk,ok,false,function(){if(d.ok[gk+"|"+lk])delete d.ok[gk+"|"+lk];else d.ok[gk+"|"+lk]=1;plSave();plDraw();plBtn();});
-          if(it&&it.subject){tx.appendChild(document.createElement("br"));tx.appendChild(qEl("span","sb",it.subject));}
-          r.appendChild(tk);r.appendChild(tx);
-          r.appendChild(qDel(function(){d[gk]=d[gk].filter(function(x){return x!==lk;});delete d.ok[gk+"|"+lk];plSave();plDraw();plBtn();}));
-          blk.appendChild(r);
+        var gk=g[0],slot=qEl("div","plslot"),sh=qEl("div","plslott");
+        sh.appendChild(qEl("span",null,g[1]));
+        var ad=document.createElement("button");ad.type="button";ad.className="qa";ad.textContent="＋ اختار محاضرات";
+        ad.addEventListener("click",function(){
+          plPick(d[gk]||[],g[1]+" — "+plLabel(PLDAY),gk,function(keys){
+            d[gk]=keys;
+            Object.keys(d.ok).forEach(function(o){var q=o.split("|");if(q[0]===gk&&keys.indexOf(o.slice(2))<0)delete d.ok[o];});
+            plSave();plDraw();plBtn();
+          });
         });
-        card.appendChild(blk);
+        sh.appendChild(ad);slot.appendChild(sh);
+        if(!(d[gk]||[]).length)slot.appendChild(qEl("div","plemp","مفيش محاضرات مضافة لسه"));
+        (d[gk]||[]).forEach(function(lk){
+          var it=M[lk];if(state.hideMid&&it&&isMid(it))return;
+          var ok=!!d.ok[gk+"|"+lk],ch=qEl("div","plchip"+(ok?" dn":""));
+          var tk=document.createElement("button");tk.type="button";tk.textContent=ok?"☑":"☐";
+          tk.addEventListener("click",function(){if(d.ok[gk+"|"+lk])delete d.ok[gk+"|"+lk];else d.ok[gk+"|"+lk]=1;plSave();plDraw();plBtn();});
+          var tx=document.createElement("span",null);tx.textContent=(it?it.name:lk.split("|").pop())+(it&&it.subject?" · "+it.subject:"");
+          var rm=document.createElement("button");rm.type="button";rm.textContent="✕";
+          rm.addEventListener("click",function(){d[gk]=d[gk].filter(function(x){return x!==lk;});delete d.ok[gk+"|"+lk];plSave();plDraw();plBtn();});
+          ch.appendChild(tk);ch.appendChild(tx);ch.appendChild(rm);slot.appendChild(ch);
+        });
+        det.appendChild(slot);
       });
-      box.appendChild(card);
-    });
+      box.appendChild(det);
+    }
   }
+  async function plExportPdf(p){
+    var keys=Object.keys(p.days).sort(),M=plMap(),W=1754,H=1240,SC=2,PAD=48,COLS=5,jpgs=[];
+    var c=document.createElement("canvas");c.width=W*SC;c.height=H*SC;
+    var ctx=c.getContext("2d");
+    function rrect(x,y,w,h,r){
+      ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+      ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);
+      ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+    }
+    function wrap(tx,mw){
+      var words=String(tx||"").split(/\s+/),lines=[],buf="";
+      words.forEach(function(w){var t=buf?buf+" "+w:w;if(ctx.measureText(t).width>mw&&buf){lines.push(buf);buf=w;}else buf=t;});
+      if(buf)lines.push(buf);return lines;
+    }
+    var chunks=[];for(var i=0;i<keys.length;i+=COLS)chunks.push(keys.slice(i,i+COLS));
+    for(var pi=0;pi<chunks.length;pi++){
+      var grp=chunks[pi],n=grp.length,colW=(W-PAD*2)/COLS;
+      ctx.setTransform(SC,0,0,SC,0,0);
+      ctx.fillStyle="#f8fafc";ctx.fillRect(0,0,W,H);
+      ctx.fillStyle="#1e293b";ctx.direction="rtl";ctx.textAlign="right";ctx.font="bold 32px 'Readex Pro',Tahoma,Arial,sans-serif";
+      ctx.fillText((p.name||"جدول المذاكرة")+" ("+(pi+1)+"/"+chunks.length+")",W-PAD,64);
+      ctx.fillStyle="#64748b";ctx.direction="ltr";ctx.textAlign="left";ctx.font="600 18px 'Readex Pro',Tahoma,Arial,sans-serif";
+      ctx.fillText("Munjiz · "+plLabel(keys[0])+" → "+plLabel(keys[keys.length-1]),PAD,62);
+      var topY=94,hdrH=74,rowH=(H-topY-hdrH-PAD)/2;
+      grp.forEach(function(k,idx){
+        var x=W-PAD-(idx+1)*colW,cw=colW-10,cx=x+5,dt=new Date(k+"T12:00:00");
+        ctx.fillStyle="#2f3e50";rrect(cx,topY,cw,hdrH-4,14);ctx.fill();
+        ctx.fillStyle="#ffffff";ctx.direction="rtl";ctx.textAlign="center";ctx.font="bold 23px 'Readex Pro',Tahoma,Arial,sans-serif";
+        ctx.fillText(QN[dt.getDay()]+" "+dt.getDate()+"/"+(dt.getMonth()+1),cx+cw/2,topY+44);
+        [["s","هذاكر",topY+hdrH,"#ffffff","#2f3e50"],["r","هراجع",topY+hdrH+rowH,"#ffffff","#b45309"]].forEach(function(rw){
+          var ry=rw[2]+4,rh=rowH-10,d=p.days[k]||{};
+          ctx.fillStyle=rw[3];rrect(cx,ry,cw,rh,14);ctx.fill();
+          ctx.strokeStyle="#cbd5e1";ctx.lineWidth=1.5;rrect(cx,ry,cw,rh,14);ctx.stroke();
+          ctx.fillStyle="#f1f5f9";rrect(cx+1,ry+1,cw-2,42,13);ctx.fill();
+          ctx.fillStyle=rw[4];ctx.direction="rtl";ctx.textAlign="right";ctx.font="bold 20px 'Readex Pro',Tahoma,Arial,sans-serif";
+          ctx.fillText(rw[1],cx+cw-14,ry+29);
+          var y=ry+54,arr=d[rw[0]]||[];
+          arr.forEach(function(lk){
+            if(y>ry+rh-28)return;
+            var it=M[lk],subj=(it&&it.subject)||"",sc=SUBJC[subj]||"#64748b",ok=d.ok&&d.ok[rw[0]+"|"+lk];
+            var title=(ok?"✓ ":"")+(it?it.name:lk.split("|").pop());
+            ctx.font="600 16.5px Tahoma,Arial,sans-serif";
+            var lines=wrap(title,cw-34),boxH=14+lines.length*22+(subj?18:0);
+            if(y+boxH>ry+rh-8)return;
+            ctx.fillStyle=hexA(sc,0.11);rrect(cx+10,y,cw-20,boxH,9);ctx.fill();
+            ctx.fillStyle=sc;rrect(cx+10,y,6,boxH,3);ctx.fill();
+            var ty=y+21;
+            if(subj){
+              ctx.fillStyle=sc;ctx.direction="ltr";ctx.textAlign="left";ctx.font="bold 13px Tahoma,Arial,sans-serif";
+              ctx.fillText(subj,cx+24,ty);ty+=20;
+            }
+            ctx.fillStyle=ok?"#64748b":"#0f172a";ctx.direction="ltr";ctx.textAlign="left";ctx.font="600 16.5px Tahoma,Arial,sans-serif";
+            lines.forEach(function(ln){ctx.fillText(ln,cx+24,ty);ty+=22;});
+            y+=boxH+8;
+          });
+        });
+      });
+      var ab=await new Promise(function(res){c.toBlob(function(b){b.arrayBuffer().then(res);},"image/jpeg",0.98);});
+      jpgs.push({w:W*SC,h:H*SC,u8:new Uint8Array(ab)});
+    }
+    return window._buildPdf(jpgs);
+  }
+  $("plPdfBtn").addEventListener("click",async function(){
+    var p=plFind(PL.id);if(!p||!window._buildPdf)return;
+    var btn=this;btn.disabled=true;btn.textContent="جاري تجهيز الـ PDF...";
+    try{
+      var blob=await plExportPdf(p),nm=(p.name||"جدول-المذاكرة")+".pdf";
+      PLLAST={blob:blob,name:nm};$("plPdfName").textContent=nm;$("plPdfReady").hidden=false;
+      var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=nm;document.body.appendChild(a);a.click();
+      setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u);},2000);
+    }catch(e){}
+    btn.disabled=false;btn.textContent="تحميل الجدول على هيئة PDF عالي الجودة";
+  });
+  $("plPdfDl").addEventListener("click",function(){if(!PLLAST)return;var u=URL.createObjectURL(PLLAST.blob),a=document.createElement("a");a.href=u;a.download=PLLAST.name;document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u);},2000);});
+  $("plPdfShare").addEventListener("click",async function(){if(!PLLAST)return;try{var f=new File([PLLAST.blob],PLLAST.name,{type:"application/pdf"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:PLLAST.name});return;}}catch(e){}$("plPdfDl").click();});
   function renderPlan(){
     if(PL.id&&!plFind(PL.id))PL.id="";
     $("plHome").hidden=!!PL.id;$("plView").hidden=!PL.id;
@@ -1737,7 +2079,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
     var o=$("optHideMid");if(o){o.checked=!!state.hideMid;o.addEventListener("change",function(){state.hideMid=o.checked;save();renderToday();renderReview();try{renderPlan();}catch(e){}});}
   })();
   var picking=false;
-  function difChip(it){if(!it.d)return null;var c=document.createElement("span");c.className="dif "+it.d;c.textContent={h:"صعبة",m:"متوسطة",e:"سهلة"}[it.d];return c;}
+  function difChip(it){return null;}
   function setDone(it,v){it.done=v;it.t=Date.now();if(v)it.doneOn=dayKey();else delete it.doneOn;if(v)chkAll(it);}
   function mkRow(it,checked,onChange){
     var row=document.createElement("div");row.className="item";
@@ -1854,17 +2196,17 @@ html.nsopen,html.nsopen body{overflow:hidden}
     }
     if(!pk.blk){
       var g=mk("div","pk-opts");
-      ["CNS","IDP"].forEach(function(b){g.appendChild(opt(b,all.filter(function(it){return (it.blk||"CNS")===b}).length,function(){pk.blk=b;c.rerender();}));});
+      ["ERD","EBM"].forEach(function(b){g.appendChild(opt(b,all.filter(function(it){return (it.blk||"ERD")===b}).length,function(){pk.blk=b;c.rerender();}));});
       el.appendChild(g);return;
     }
-    var inBlk=all.filter(function(it){return (it.blk||"CNS")===pk.blk});
+    var inBlk=all.filter(function(it){return (it.blk||"ERD")===pk.blk});
     if(!pk.kind){
       var g2=mk("div","pk-opts");
       [["lec","محاضرات"],["sec","العملي"]].forEach(function(k){g2.appendChild(opt(k[1],inBlk.filter(function(it){return (it.kind||"lec")===k[0]}).length,function(){pk.kind=k[0];c.rerender();}));});
       el.appendChild(g2);return;
     }
     var inKind=inBlk.filter(function(it){return (it.kind||"lec")===pk.kind});
-    if(pk.blk==="CNS"&&pk.subj==null){
+    if(pk.blk==="ERD"&&pk.subj==null){
       var subs=[],cnt={};inKind.forEach(function(it){var k=it.subject||"";if(!cnt[k]){cnt[k]=0;subs.push(k);}cnt[k]++;});
       subs.sort(function(a,b){var i=SUBJ_ORDER.indexOf(a),j=SUBJ_ORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
       var g3=mk("div","pk-opts one");
@@ -1872,7 +2214,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
       subs.forEach(function(k){g3.appendChild(opt(k||"بدون مادة",cnt[k],function(){pk.subj=k;c.rerender();},k));});
       el.appendChild(g3);return;
     }
-    var list=inKind.filter(function(it){return pk.blk!=="CNS"||(it.subject||"")===pk.subj});
+    var list=inKind.filter(function(it){return pk.blk!=="ERD"||(it.subject||"")===pk.subj});
     if(!list.length){el.appendChild(mk("div","empty","مفيش حاجة تانية متاحة هنا."));return;}
     list.forEach(function(it){
       var b=mk("button","pickrow");b.type="button";setSc(b,it.subject);
@@ -1901,7 +2243,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
   var REVMSG="ذاكر المحاضرات في الأول علشان تقدر تراجعها";
   var rpicking=false;
   function ofSel(){var k=curKind==="bd"?"lec":curKind;return ofBlk(curBlk).filter(function(it){return (it.kind||"lec")===k;});}
-  function selDate(){return (curBlk==="CNS"&&(curKind==="lec"||curKind==="bd"))||(curBlk==="IDP"&&curKind==="sec")?blkDate(curBlk):"";}
+  function selDate(){return (curBlk==="ERD"&&(curKind==="lec"||curKind==="bd"))||(curBlk==="EBM"&&curKind==="lec")?blkDate(curBlk):"";}
   function renderRevBar(){
     var cur=ofSel(),t=cur.length,rv=cur.filter(function(x){return x.rev}).length,rp=t?Math.round(rv/t*100):0;
     $("rtext").textContent="المراجعة: "+rv+" من "+t;$("rpct").textContent=rp+"%";$("rfill").style.width=rp+"%";
@@ -2015,19 +2357,19 @@ html.nsopen,html.nsopen body{overflow:hidden}
   document.addEventListener("visibilitychange",function(){if(!document.hidden){tick();}});
   $("tipBtn").addEventListener("click",function(){var bx=$("tipBox"),op=bx.hidden;bx.hidden=!op;this.setAttribute("aria-expanded",op?"true":"false");});
   /* اقتراح اليوم: بترتيب جدول د عاصم، وبتركيباته (صعبة+متوسطة / صعبة+سهلتين / متوسطتين+سهلة) */
-  var PLAN=[[1,["Anatomy|5","Anatomy|1","Anatomy|2","Physiology|1","Physiology|2","Physiology|3","Physiology|4","Physiology|5","Physiology|6","Histology|1","Histology|2","Biochemistry|1","Biochemistry|2"]],
-    [2,["Anatomy|3","Anatomy|4","Anatomy|6","Anatomy|7","Anatomy|8","Physiology|7","Physiology|8","Physiology|9","Physiology|10","Histology|3"]],
-    [3,["Anatomy|15","Anatomy|16","Physiology|11","Physiology|12","Physiology|13","Physiology|14","Pathology|1"]],
-    [4,["Anatomy|14","Anatomy|9","Anatomy|10","Anatomy|13","Anatomy|17","Anatomy|18","Physiology|15","Physiology|16","Physiology|17","Histology|4","Microbiology|1","Microbiology|2"]],
-    [5,["Anatomy|19","Anatomy|20","Anatomy|21","Anatomy|22","Physiology|18","Physiology|19","Physiology|20","Parasitology|1","Parasitology|2","Pharmacology|1","Microbiology|3"]],
-    [6,["Anatomy|23","Anatomy|24","Physiology|21","Physiology|22","Pathology|2&3","Parasitology|3","Parasitology|4","Histology|5","Pharmacology|2","Pharmacology|3","Microbiology|4"]],
-    [7,["Pharmacology|4","Pharmacology|5","Pharmacology|6","Parasitology|5","Microbiology|5"]]];
+  var PLAN=[
+    [1,["Anatomy|1","Anatomy|2","Anatomy|3","Physiology|1","Physiology|2","Physiology|3","Histology|1","Histology|2","Biochemistry|1","Biochemistry|2"]],
+    [2,["Pathology|1","Pathology|2","Histology|3","Histology|4","Anatomy|4","Physiology|4","Physiology|5","Physiology|6"]],
+    [3,["Pathology|3","Pathology|4","Pharmacology|1","Pharmacology|2","Pharmacology|3","Biochemistry|3","Anatomy|5","Anatomy|6","Physiology|7","Physiology|8"]],
+    [4,["Pathology|5","Pathology|6","Pharmacology|4","Anatomy|7","Microbiology|1","Microbiology|2","Physiology|9","Physiology|10","Parasitology|1","Parasitology|2"]],
+    [5,["Pathology|7","Pathology|8","Microbiology|3","Microbiology|4","Microbiology|5","Microbiology|6","Anatomy|8","Histology|5","Histology|6"]],
+    [6,["Pathology|9","Pathology|10","Pathology|11","Pathology|12","Pharmacology|5","Pharmacology|6","Pharmacology|7","Physiology|11"]]];
   var PIDX=null,DW={h:"صعبة",m:"متوسطة",e:"سهلة"};
   function planIdx(){if(PIDX)return PIDX;PIDX={};var n=0;PLAN.forEach(function(w){w[1].forEach(function(k){PIDX[k]={w:w[0],i:n++};});});return PIDX;}
   function pkey(it){var m=/^Lec\(([^)]*)\)/.exec(it.name||"");return it.subject+"|"+(m?m[1]:"");}
   function suggestDay(){
     var P=planIdx();
-    var pool=state.items.filter(function(it){return (it.blk||"CNS")==="CNS"&&(it.kind||"lec")==="lec"&&!it.done&&state.today.indexOf(it.id)<0;})
+    var pool=state.items.filter(function(it){return (it.blk||"ERD")==="ERD"&&(it.kind||"lec")==="lec"&&!it.done&&state.today.indexOf(it.id)<0;})
       .map(function(it){var q=P[pkey(it)];return {it:it,i:q?q.i:999,w:q?q.w:0};}).sort(function(a,b){return a.i-b.i;});
     if(!pool.length)return null;
     var first=pool[0],best=null;
@@ -2048,16 +2390,16 @@ html.nsopen,html.nsopen body{overflow:hidden}
   }
   $("sugBtn").addEventListener("click",function(){
     var r=suggestDay(),m=$("sugMsg");
-    if(!r){m.textContent="مفيش محاضرات CNS لسه ما اتذاكرتش تقترحها.";return;}
+    if(!r){m.textContent="مفيش محاضرات ERD لسه ما اتذاكرتش تقترحها.";return;}
     r.picked.forEach(function(x){state.today.push(x.it.id);});
     save();renderToday();renderPick();
     m.textContent="اقتراح د عاصم: "+(r.combo?r.picked.map(function(x){return DW[x.it.d];}).join(" + "):"أقرب محاضرات في جدوله")+(r.week?" · من الأسبوع "+r.week+" في جدوله":"")+". اتضافوا فوق.";
   });
   /* الأوسمة: بتفتح لما تخلّص عدد معين من المحاضرات */
-  var BADGES=[{id:"b1",n:1,t:"طالب مستجد",c:"#b0693a"},{id:"b5",n:5,t:"طالب مجتهد",c:"#8f98a8"},{id:"b10",n:10,t:"طبيب امتياز",c:"#2f9e8f"},{id:"b20",n:20,t:"نائب",c:"#2f7de1"},{id:"b30",n:30,t:"أخصائي",c:"#7c5cd6"},{id:"b40",n:40,t:"استشاري",c:"#d6246e"},{id:"b50",n:50,t:"أستاذ مساعد",c:"#e5683c"},{id:"b60",n:60,t:"أستاذ دكتور",c:"#d4a017"},{id:"ball",n:0,t:"عميد الكلية",c:"#b8860b"}];
+  var BADGES=[{id:"b1",n:1,t:"طالب مستجد",c:"#b0693a"},{id:"b5",n:5,t:"طالب مجتهد",c:"#8f98a8"},{id:"b10",n:10,t:"طبيب امتياز",c:"#2f9e8f"},{id:"b20",n:20,t:"نائب",c:"#2f7de1"},{id:"b30",n:30,t:"أخصائي",c:"#7c5cd6"},{id:"b40",n:40,t:"استشاري",c:"#d6246e"},{id:"b50",n:50,t:"أستاذ مساعد",c:"#e5683c"},{id:"ball",n:0,t:"عميد الكلية",c:"#b8860b"}];
   var BTM=null;
   function bTarget(b){return b.n||state.items.filter(isCnsLec).length;}
-  function isCnsLec(x){return (x.blk||"CNS")==="CNS"&&(x.kind||"lec")==="lec";}
+  function isCnsLec(x){return (x.blk||"ERD")==="ERD"&&(x.kind||"lec")==="lec";}
   function nDone(){return state.items.filter(function(x){return x.done&&isCnsLec(x);}).length;}
   function medalSvg(b,on){
     var lbl=b.n===1||!b.n?"★":String(b.n),c=on?b.c:"#9aa8a5";
@@ -2224,12 +2566,12 @@ html.nsopen,html.nsopen body{overflow:hidden}
     var h="";for(var i=13;i>=0;i--){var c=new Date();c.setDate(c.getDate()-i);h+='<i class="'+(set[key(c)]?"on":"")+'"></i>';}
     $("cal").innerHTML=h;
   }
-  var IDP="2026-10-22";
+  var IDP="2027-02-15";
   function idpTick(){
     var body=$("idpBody");if(!body)return;
     var target=new Date(IDP+"T00:00:00").getTime(),diff=target-Date.now(),h;
-    $("idpTitle").textContent="امتحان IDP العملي: "+new Date(target).toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
-    if(diff<=0){h='<div class="ended">'+(-diff<86400000?"النهاردة امتحان IDP العملي. بالتوفيق!":"امتحان IDP العملي عدّى.")+'</div>';}
+    $("idpTitle").textContent="امتحان EBM (ميد + فاينل): "+new Date(target).toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
+    if(diff<=0){h='<div class="ended">'+(-diff<86400000?"النهاردة امتحان EBM. بالتوفيق!":"امتحان EBM عدّى.")+'</div>';}
     else{
       var sec=Math.floor(diff/1000),u=[[Math.floor(sec/86400),"يوم"],[Math.floor(sec%86400/3600),"ساعة"],[Math.floor(sec%3600/60),"دقيقة"],[sec%60,"ثانية"]];
       h='<div class="units">'+u.map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join("")+'</div>';
@@ -2248,7 +2590,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
     var dtd=cur.filter(function(x){return x.doneOn===dayKey()}).length,html="";
     if(t){
       if(rem===0)html="خلصت كل "+(curKind==="sec"?"السكاشن":"المحاضرات")+".";
-      else if(dl<1)html=(curBlk==="IDP"?"يوم الامتحان وصل":"التاريخ وصل")+" وفاضل "+nn(rem)+".";
+      else if(dl<1)html=(curBlk==="EBM"?"يوم الامتحان وصل":"التاريخ وصل")+" وفاضل "+nn(rem)+".";
       else{
         var per=Math.ceil(rem/dl),avg=rem/dl;
         html="فاضل "+nn(rem)+" على "+dy(dl)+"<b>المطلوب كل يوم: "+nn(per)+(avg%1?" <span>(المتوسط "+avg.toFixed(1)+")</span>":"")+(dtd?" <span>خلصت النهاردة "+dtd+"</span>":"")+"</b>";
@@ -2259,7 +2601,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
   function renderProgress(){
     var cur=ofSel(),t=cur.length,d=cur.filter(function(x){return x.done}).length;
     var pc=t?Math.round(d/t*100):0;
-    ["CNS","IDP"].forEach(function(b){var l=ofBlk(b),n=l.filter(function(x){return x.done}).length;var e=$("blk"+b);if(e)e.textContent=n+" من "+l.length;});
+    ["ERD","EBM"].forEach(function(b){var l=ofBlk(b),n=l.filter(function(x){return x.done}).length;var e=$("blk"+b);if(e)e.textContent=n+" من "+l.length;});
     $("ptext").textContent=d+" من "+t+(curKind==="sec"?" سكشن":" محاضرة");
     $("pct").textContent=pc+"%";
     $("pfill").style.width=pc+"%";
@@ -2276,7 +2618,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
     if(!state.date){b.innerHTML='<div class="ended">العد التنازلي</div>';$("ctitle").textContent="العد التنازلي";return;}
     var target=new Date(state.date+"T00:00:00").getTime();
     var diff=target-Date.now();
-    $("ctitle").textContent="CNS — آخر يوم في المحاضرات: "+new Date(target).toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
+    $("ctitle").textContent="ERD — آخر يوم في المحاضرات: "+new Date(target).toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
     if(diff<=0){b.innerHTML='<div class="ended">التاريخ وصل.</div>';return;}
     var s=Math.floor(diff/1000),dd=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sc=s%60;
     var u=[[dd,"يوم"],[h,"ساعة"],[m,"دقيقة"],[sc,"ثانية"]];
@@ -2361,22 +2703,22 @@ html.nsopen,html.nsopen body{overflow:hidden}
     it.t=Date.now();
   }
   /* جدول الامتحانات */
-  var EX=[["mid","2026-11-11","امتحان ميد CNS","الميد"],["fin","2026-11-24","امتحان فاينل CNS","الفاينل"],["prac","2026-11-29","امتحان عملي CNS","العملي"]];
-  var EX_SUBJ=["Anatomy","Physiology","Histology","Pathology","Biochemistry","Pharmacology","Parasitology","Microbiology"];
-  var EX_MID={Anatomy:[1,10],Physiology:[1,8],Histology:[1,3],Pathology:[1,1],Biochemistry:[1,1],Pharmacology:[1,2],Parasitology:[1,1],Microbiology:[1,2]};
-  var EX_LINKS={Histology:["https://t.me/c/4302679569/35","ملف الهستو"],Microbiology:["https://t.me/c/4302679569/34","ملف الميكرو"],Physiology:["https://t.me/c/2113369933/1315","ملف الفسيو"]};
-  IDP_NOTES["exam:Physiology"]={t:"ده كتاب Doctor's imprint بتاع السنة اللي فاتت، بس الفسيو متكرر غالباً فعادي تذاكره من هنا. التنسيق مميز."};
+  var EX=[["mid","2027-01-10T10:00:00","امتحان ميد غدد صماء (ERD) · 10 - 11:15 ص","الميد"],["fin","2027-01-21T10:00:00","امتحان فاينل غدد صماء (ERD) · 10 ص - 1 م","الفاينل"],["prac","2027-02-15T00:00:00","امتحان EBM (ميد + فاينل)","EBM"]];
+  var EX_SUBJ=["Anatomy","Histology","Physiology","Biochemistry","Microbiology","Parasitology","Pathology","Pharmacology"];
+  var EX_MID={Anatomy:[1,6],Physiology:[1,8],Histology:[1,4],Pathology:[1,4],Biochemistry:[1,3],Pharmacology:[1,3]};
+  var EX_LINKS={};
+  
   /* المحاضرات اللي داخلة في الميد، والباقي بيروح للفاينل */
   function exItems(mode){
     var by={};
     state.items.forEach(function(it){
-      if((it.blk||"CNS")!=="CNS"||(it.kind||"lec")!=="lec")return;
+      if((it.blk||"ERD")!=="ERD"||(it.kind||"lec")!=="lec")return;
       var m=/^Lec\((\d+)/.exec(it.name||""),n=m?+m[1]:999,r=EX_MID[it.subject],inMid=!!(r&&n>=r[0]&&n<=r[1]);
       if((mode==="mid")===inMid)(by[it.subject]=by[it.subject]||[]).push({it:it,n:n});
     });
     return by;
   }
-  /* نفس صف محاضرات CNS (مذاكرة + مراجعة)، بس المراجعة عدّاد: دوس تزوّد، والزرار الصغير بينقّص */
+  /* نفس صف محاضرات ERD (مذاكرة + مراجعة)، بس المراجعة عدّاد: دوس تزوّد، والزرار الصغير بينقّص */
   function exRow(it){
     var CK='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
     var row=document.createElement("div");row.className="item lec"+(it.done?" dn":"");setSc(row,it.subject);
@@ -2421,23 +2763,8 @@ html.nsopen,html.nsopen body{overflow:hidden}
   /* العملي: أسماء المواد بس، ومعاها لينكات الملفات (والملاحظة جنب ملف الفسيو) */
   function exPrac(el){
     el.textContent="";
-    EX_SUBJ.forEach(function(sub){
-      var row=document.createElement("div");row.className="item lec";setSc(row,sub);row.style.direction="ltr";
-      var col=document.createElement("div");col.className="col";col.style.marginLeft="16px";
-      var nm=document.createElement("span");nm.className="name";nm.textContent=sub;col.appendChild(nm);row.appendChild(col);
-      var L=EX_LINKS[sub];
-      if(L){
-        if(sub==="Physiology"){
-          var nb=document.createElement("button");nb.type="button";nb.className="ntip";nb.textContent="!";
-          nb.setAttribute("aria-label","ملاحظة عن ملف الفسيو");nb.setAttribute("aria-expanded","false");
-          nb.addEventListener("click",function(e){e.stopPropagation();ntOpen(nb,"exam:Physiology");});
-          row.appendChild(nb);
-        }
-        var a=document.createElement("a");a.className="lnk";a.href=L[0];a.target="_blank";a.rel="noopener noreferrer";
-        a.setAttribute("aria-label","افتح "+L[1]);a.innerHTML=LINKSVG;row.appendChild(a);
-      }
-      el.appendChild(row);
-    });
+    var arr=ofBlk("EBM");
+    arr.forEach(function(it){el.appendChild(exRow(it));});
   }
   function exToggle(k,N){
     var w=$("ex"+N+"W"),t=$("ex"+N+"T"),open=!!state.collapsed["exopen|"+k];
@@ -2478,7 +2805,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
       var open=!!state.collapsed["exopen|"+q[0]],t=$("ex"+q[1]+"T"),w=$("ex"+q[1]+"W");
       w.hidden=!open;t.setAttribute("aria-expanded",open?"true":"false");t.querySelector(".chev").className="chev"+(open?"":" shut");
     });
-    exPrac($("exPracL"));$("exPracN").textContent=EX_SUBJ.length+" مواد";
+    exPrac($("exPracL"));var ebmL=ofBlk("EBM");$("exPracN").textContent=ebmL.filter(function(x){return x.done;}).length+" من "+ebmL.length;
     exTick();
   }
   function unitsHtml(u){return '<div class="units">'+u.map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join("")+'</div>';}
@@ -2487,7 +2814,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
   function exTick(){
     var now=Date.now(),vis=curView==="exams",next=null;
     EX.forEach(function(e){
-      var target=new Date(e[1]+"T00:00:00").getTime(),diff=target-now;
+      var target=new Date(e[1].indexOf("T")>-1?e[1]:e[1]+"T00:00:00").getTime(),diff=target-now;
       if(!next&&(diff>0||-diff<86400000))next={e:e,diff:diff};
       if(!vis)return;
       var body=$("ex_"+e[0]+"B"),ttl=$("ex_"+e[0]+"T");if(!body||!ttl)return;
@@ -2512,8 +2839,8 @@ html.nsopen,html.nsopen body{overflow:hidden}
   function pgData(){
     var by={};
     state.items.forEach(function(it){
-      if((it.blk||"CNS")!=="CNS"||(it.kind||"lec")!=="lec")return;
-      if(isMid(it)!==(pgMode==="mid"))return;
+      if((it.blk||"ERD")!=="ERD"||(it.kind||"lec")!=="lec")return;
+      
       var b=by[it.subject]||(by[it.subject]={t:0,d:0,r:0});
       b.t++;if(it.done)b.d++;if(it.rev||(it.rc||0)>0)b.r++;
     });
@@ -2526,7 +2853,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
     (function f(t){var p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e)+(suf||"");if(p<1)requestAnimationFrame(f);})(t0);
   }
   function renderProg(){
-    qChips($("pgTabs"),[["mid","📘 تقدمي في الميد"],["fin","📗 تقدمي في الفاينل"]],function(k){return k===pgMode;},function(k){pgMode=k;renderProg();});
+    $("pgTabs").hidden=true;
     var by=pgData(),subs=EX_SUBJ.concat(Object.keys(by).filter(function(k){return EX_SUBJ.indexOf(k)<0;})).filter(function(k){return by[k];});
     var T=0,D=0,R=0,full=0,worst=null;
     subs.forEach(function(k){var b=by[k];T+=b.t;D+=b.d;R+=b.r;if(b.d===b.t)full++;var left=b.t-b.d;if(left>0&&(!worst||left>worst.left))worst={k:k,left:left};});
@@ -2541,7 +2868,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
     });
     sum.appendChild(st);
     var note=document.createElement("div");note.className="pgnote";
-    note.textContent=T===D?"خلصت كل محاضرات CNS. مبروك!":(worst?"أكتر مادة باقي فيها: "+worst.k+" ("+worst.left+" محاضرة)":"");
+    note.textContent=T===D?"خلصت كل محاضرات ERD. مبروك!":(worst?"أكتر مادة باقي فيها: "+worst.k+" ("+worst.left+" محاضرة)":"");
     sum.appendChild(note);
     var fg=ring.querySelector(".fg"),big=ring.querySelector("b");
     var list=$("pgList");list.textContent="";$("pgN").textContent=subs.length+" مواد";
@@ -2573,13 +2900,13 @@ html.nsopen,html.nsopen body{overflow:hidden}
   }
   function updPg(){
     var lb=$("blkProg");if(!lb)return;
-    var T=0,D=0,R=0;state.items.forEach(function(it){if((it.blk||"CNS")!=="CNS"||(it.kind||"lec")!=="lec")return;T++;if(it.done)D++;if(it.rev||(it.rc||0)>0)R++;});
+    var T=0,D=0,R=0;state.items.forEach(function(it){if((it.blk||"ERD")!=="ERD"||(it.kind||"lec")!=="lec")return;T++;if(it.done)D++;if(it.rev||(it.rc||0)>0)R++;});
     var pc=T?Math.round(D/T*100):0,t=D+" من "+T+" · "+pc+"%";if(lb.textContent!==t)lb.textContent=t;
   }
   updPg();
   function showView(v){
     if(curView==="diary"&&v!=="diary")flushDiary();
-    curView=v;$("vHome").hidden=v!=="home";$("vIndex").hidden=(v!=="CNS"&&v!=="IDP");$("vDiary").hidden=v!=="diary";$("vExams").hidden=v!=="exams";$("vProg").hidden=v!=="progress";$("vQuran").hidden=v!=="quran";$("vLb").hidden=v!=="lb";$("vCh").hidden=v!=="ch";$("vAud").hidden=v!=="aud";$("vPlan").hidden=v!=="plan";
+    curView=v;$("vHome").hidden=v!=="home";$("vIndex").hidden=(v!=="ERD"&&v!=="EBM");$("vDiary").hidden=v!=="diary";$("vExams").hidden=v!=="exams";$("vProg").hidden=v!=="progress";$("vQuran").hidden=v!=="quran";$("vLb").hidden=v!=="lb";$("vCh").hidden=v!=="ch";$("vAud").hidden=v!=="aud";$("vPlan").hidden=v!=="plan";$("vFiles").hidden=v!=="files";
     if(v==="diary")renderDiary();
     if(v==="exams")renderExams();
     if(v==="progress")renderProg();
@@ -2588,8 +2915,8 @@ html.nsopen,html.nsopen body{overflow:hidden}
     if(v==="ch")renderCh();
     if(v==="aud")renderAud();
     if(v==="plan")renderPlan();
-    if(v==="CNS"||v==="IDP"){curBlk=v;$("idxTitle").textContent=v;var ci=ofBlk(v);curKind=ci.some(function(it){return (it.kind||"lec")==="lec"})?"lec":(ci.length?"sec":"lec");}
-    if(v==="CNS"||v==="IDP"||v==="home"){renderList();renderProgress();}
+    if(v==="ERD"||v==="EBM"){curBlk=v;$("idxTitle").textContent=v;var ci=ofBlk(v);curKind=ci.some(function(it){return (it.kind||"lec")==="lec"})?"lec":(ci.length?"sec":"lec");}
+    if(v==="ERD"||v==="EBM"||v==="home"){renderList();renderProgress();}
     try{window.scrollTo(0,0);}catch(e){}
     updTabs();
     try{sessionStorage.setItem("lt-view",v==="home"?"":v);}catch(e){}
@@ -3302,7 +3629,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
   window.addEventListener("popstate",function(e){showView((e.state&&e.state.v)||"home");});
   /* نفضل في نفس الصفحة بعد التحديث أو إعادة التحميل */
   (function(){
-    var OK=["CNS","IDP","diary","exams","progress","quran","lb","ch","aud","plan"],v=null,hs=false;
+    var OK=["ERD","EBM","diary","files","exams","progress","quran","lb","ch","aud","plan"],v=null,hs=false;
     try{if(history.state&&history.state.v){v=history.state.v;hs=true;}}catch(e){}
     if(!v){try{v=sessionStorage.getItem("lt-view")||null;}catch(e){}}
     if(v&&OK.indexOf(v)>=0){
@@ -3313,15 +3640,370 @@ html.nsopen,html.nsopen body{overflow:hidden}
     var sT=null;
     window.addEventListener("scroll",function(){clearTimeout(sT);sT=setTimeout(function(){try{sessionStorage.setItem("lt-scroll",JSON.stringify({v:curView,y:Math.round(window.pageYOffset||0)}));}catch(e){}},200);},{passive:true});
   })();
+  /* تعديل وتحويل الملفات (محلياً على الجهاز) */
+  (function(){
+    var flFiles=[],flMode="",flBase="ملف-منجز",flBusy=false,flHideOv=false,flHideTm=null,flLast=null;
+    function msg(t){var e=$("flMsg");if(e)e.textContent=t||"";}
+    function info(){var e=$("flInfo");if(e)e.textContent=flFiles.length?flFiles.length+" ملف":"";}
+    function tickUI(){return new Promise(function(r){setTimeout(r,25);});}
+    function progStart(title,sub){
+      clearTimeout(flHideTm);flBusy=true;flHideOv=false;
+      $("flOvT").textContent=title;$("flMiniT").textContent=title;
+      $("flOvS").textContent=sub||"";
+      progSet(5,sub);
+      $("flOv").hidden=false;$("flMini").hidden=true;
+    }
+    function progSet(pct,sub){
+      pct=Math.max(0,Math.min(100,Math.round(pct)));
+      $("flOvP").textContent=pct+"%";$("flMiniP").textContent=pct+"%";
+      $("flOvB").style.width=pct+"%";$("flMiniB").style.width=pct+"%";
+      if(sub!==undefined)$("flOvS").textContent=sub;
+    }
+    function progDone(doneTxt){
+      flBusy=false;progSet(100,doneTxt||"اكتمل التحويل ✓");
+      $("flOvT").textContent=doneTxt||"تم التحويل ✓";$("flMiniT").textContent=doneTxt||"تم التحويل ✓";
+      flHideTm=setTimeout(function(){$("flOv").hidden=true;$("flMini").hidden=true;},1800);
+    }
+    function progErr(errTxt){
+      flBusy=false;$("flOv").hidden=true;$("flMini").hidden=true;
+      if(errTxt)msg(errTxt);
+    }
+    $("flOvMin").addEventListener("click",function(){flHideOv=true;$("flOv").hidden=true;$("flMini").hidden=false;});
+    $("flOv").addEventListener("click",function(e){if(e.target===$("flOv")){flHideOv=true;$("flOv").hidden=true;$("flMini").hidden=false;}});
+    $("flMini").addEventListener("click",function(){if(flBusy){flHideOv=false;$("flMini").hidden=true;$("flOv").hidden=false;}});
+
+    function showReady(blob,name){
+      flLast={blob:blob,name:name};
+      $("flReadyName").textContent=name;
+      $("flReady").hidden=false;
+    }
+    function dlBlob(blob,name){
+      showReady(blob,name);
+      var u=URL.createObjectURL(blob),a=document.createElement("a");
+      a.href=u;a.download=name;document.body.appendChild(a);a.click();
+      setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u);},2000);
+    }
+    $("flDlAgain").addEventListener("click",function(){if(flLast)dlBlob(flLast.blob,flLast.name);});
+    $("flShare").addEventListener("click",async function(){
+      if(!flLast)return;
+      try{
+        var f=new File([flLast.blob],flLast.name,{type:flLast.blob.type||"application/octet-stream"});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:flLast.name});return;}
+      }catch(e){}
+      dlBlob(flLast.blob,flLast.name);
+      msg("اتنزّل الملف. افتحه من مجلد التنزيلات (Downloads) على جهازك.");
+    });
+    function escXml(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+    function crc32(buf){
+      var c=0xffffffff,i,j;
+      for(i=0;i<buf.length;i++){c^=buf[i];for(j=0;j<8;j++)c=(c>>>1)^(c&1?0xedb88320:0);}
+      return (c^0xffffffff)>>>0;
+    }
+    function makeZip(entries){
+      var te=new TextEncoder(),parts=[],central=[],off=0;
+      entries.forEach(function(en){
+        var nb=te.encode(en.name),db=typeof en.data==="string"?te.encode(en.data):en.data,cr=crc32(db);
+        var lh=new Uint8Array(30+nb.length),lv=new DataView(lh.buffer);
+        lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);
+        lv.setUint32(14,cr,true);lv.setUint32(18,db.length,true);lv.setUint32(22,db.length,true);
+        lv.setUint16(26,nb.length,true);lh.set(nb,30);
+        parts.push(lh,db);
+        var ch=new Uint8Array(46+nb.length),cv=new DataView(ch.buffer);
+        cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);
+        cv.setUint32(16,cr,true);cv.setUint32(20,db.length,true);cv.setUint32(24,db.length,true);
+        cv.setUint16(28,nb.length,true);cv.setUint32(42,off,true);ch.set(nb,46);
+        central.push(ch);off+=lh.length+db.length;
+      });
+      var csz=0;central.forEach(function(c){csz+=c.length;});
+      var eocd=new Uint8Array(22),ev=new DataView(eocd.buffer);
+      ev.setUint32(0,0x06054b50,true);ev.setUint16(8,entries.length,true);ev.setUint16(10,entries.length,true);
+      ev.setUint32(12,csz,true);ev.setUint32(16,off,true);
+      return new Blob(parts.concat(central,[eocd]),{type:"application/zip"});
+    }
+    async function unzipEntries(buf){
+      var u8=new Uint8Array(buf),dv=new DataView(buf),out={},i=u8.length-22;
+      while(i>=0&&dv.getUint32(i,true)!==0x06054b50)i--;
+      if(i<0)throw new Error("bad zip");
+      var cdOff=dv.getUint32(i+16,true),cnt=dv.getUint16(i+10,true),p=cdOff,td=new TextDecoder("utf-8");
+      for(var k=0;k<cnt;k++){
+        if(dv.getUint32(p,true)!==0x02014b50)break;
+        var comp=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nlen=dv.getUint16(p+28,true),elen=dv.getUint16(p+30,true),clen=dv.getUint16(p+32,true),lho=dv.getUint32(p+42,true);
+        var name=td.decode(u8.slice(p+46,p+46+nlen));p+=46+nlen+elen+clen;
+        var ln=dv.getUint16(lho+26,true),le=dv.getUint16(lho+28,true),ds=lho+30+ln+le,raw=u8.slice(ds,ds+csz);
+        if(comp===0)out[name]=raw;
+        else if(comp===8&&typeof DecompressionStream!=="undefined"){
+          var dsrm=new DecompressionStream("deflate-raw"),wr=dsrm.writable.getWriter();wr.write(raw);wr.close();
+          out[name]=new Uint8Array(await new Response(dsrm.readable).arrayBuffer());
+        }
+      }
+      return out;
+    }
+    async function readDocxText(buf){
+      var map=await unzipEntries(buf),raw=map["word/document.xml"];
+      if(!raw)throw new Error("no doc xml");
+      var xml=new TextDecoder("utf-8").decode(raw),doc=new DOMParser().parseFromString(xml,"application/xml");
+      var ps=doc.getElementsByTagName("w:p"),lines=[];
+      for(var i=0;i<ps.length;i++){
+        var ts=ps[i].getElementsByTagName("w:t"),line="";
+        for(var j=0;j<ts.length;j++)line+=ts[j].textContent;
+        if(line.trim())lines.push(line);
+      }
+      return lines.join("\n\n");
+    }
+    async function readPptxText(buf){
+      var map=await unzipEntries(buf),keys=Object.keys(map).filter(function(k){return /^ppt\/slides\/slide\d+\.xml$/i.test(k);});
+      keys.sort(function(a,b){return parseInt(a.match(/\d+/)[0],10)-parseInt(b.match(/\d+/)[0],10);});
+      var td=new TextDecoder("utf-8"),slides=[];
+      keys.forEach(function(k){
+        var doc=new DOMParser().parseFromString(td.decode(map[k]),"application/xml");
+        var ps=doc.getElementsByTagName("a:p"),lines=[];
+        for(var i=0;i<ps.length;i++){
+          var ts=ps[i].getElementsByTagName("a:t"),line="";
+          for(var j=0;j<ts.length;j++)line+=ts[j].textContent;
+          if(line.trim())lines.push(line);
+        }
+        if(lines.length)slides.push(lines.join("\n"));
+      });
+      return slides.join("\n---\n");
+    }
+    function loadPdfJs(){
+      if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+      return new Promise(function(res,rej){
+        var s=document.createElement("script");
+        s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+        s.onload=function(){if(window.pdfjsLib){window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";res(window.pdfjsLib);}else rej(new Error("no pdfjs"));};
+        s.onerror=function(){rej(new Error("offline"));};
+        document.head.appendChild(s);
+      });
+    }
+    function buildDocx(text){
+      var paras=String(text||"").split(/\r?\n/).map(function(ln){
+        return '<w:p><w:pPr><w:bidi/></w:pPr><w:r><w:t xml:space="preserve">'+escXml(ln)+'</w:t></w:r></w:p>';
+      }).join("");
+      var docXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+paras+'<w:sectPr/></w:body></w:document>';
+      var ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+      var rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+      return makeZip([{name:"[Content_Types].xml",data:ct},{name:"_rels/.rels",data:rels},{name:"word/document.xml",data:docXml}]);
+    }
+    function buildPptx(text){
+      var chunks=String(text||"").split(/\n\s*---\s*\n/).map(function(s){return s.trim();}).filter(Boolean);
+      if(!chunks.length)chunks=[""];
+      var entries=[],slideRels="",sldIds="",ctOver="";
+      chunks.forEach(function(ch,idx){
+        var n=idx+1,lines=ch.split(/\r?\n/).map(function(l){return '<a:p><a:r><a:rPr lang="ar-EG" sz="2000"/><a:t>'+escXml(l)+'</a:t></a:r></a:p>';}).join("");
+        var sxml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/><p:sp><p:nvSpPr><p:cNvPr id="2" name="TextBox"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="457200" y="457200"/><a:ext cx="8229600" cy="5943600"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr wrap="square"/><a:lstStyle/>'+lines+'</p:txBody></p:sp></p:spTree></p:cSld></p:sld>';
+        entries.push({name:"ppt/slides/slide"+n+".xml",data:sxml});
+        slideRels+='<Relationship Id="rId'+n+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide'+n+'.xml"/>';
+        sldIds+='<p:sldId id="'+(255+n)+'" r:id="rId'+n+'"/>';
+        ctOver+='<Override PartName="/ppt/slides/slide'+n+'.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>';
+      });
+      var pres='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:sldIdLst>'+sldIds+'</p:sldIdLst><p:sldSz cx="9144000" cy="6858000" type="screen4x3"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>';
+      var prels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+slideRels+'</Relationships>';
+      var ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>'+ctOver+'</Types>';
+      var rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/></Relationships>';
+      entries.push({name:"[Content_Types].xml",data:ct},{name:"_rels/.rels",data:rels},{name:"ppt/presentation.xml",data:pres},{name:"ppt/_rels/presentation.xml.rels",data:prels});
+      return makeZip(entries);
+    }
+    function fileToJpgBytes(file){
+      return new Promise(function(res,rej){
+        var u=URL.createObjectURL(file),im=new Image();
+        im.onload=function(){
+          var c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;
+          var x=c.getContext("2d");x.fillStyle="#ffffff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);
+          URL.revokeObjectURL(u);
+          c.toBlob(function(b){if(!b)return rej();b.arrayBuffer().then(function(ab){res({w:im.naturalWidth,h:im.naturalHeight,u8:new Uint8Array(ab)});});},"image/jpeg",0.92);
+        };
+        im.onerror=function(){URL.revokeObjectURL(u);rej();};
+        im.src=u;
+      });
+    }
+    function buildPdfFromJpgs(imgs){
+      var te=new TextEncoder(),offs=[],chunks=[],pos=0;
+      function push(x){var b=typeof x==="string"?te.encode(x):x;chunks.push(b);pos+=b.length;}
+      function addObj(head,bin){offs.push(pos);push(head);if(bin){push(bin);push("\nendstream\n");}push("endobj\n");}
+      push("%PDF-1.4\n");
+      var pageIds=[];
+      for(var i=0;i<imgs.length;i++)pageIds.push(3+i*3);
+      addObj("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\n");
+      addObj("2 0 obj\n<< /Type /Pages /Kids ["+pageIds.map(function(id){return id+" 0 R";}).join(" ")+"] /Count "+imgs.length+" >>\n");
+      imgs.forEach(function(im,i){
+        var pid=3+i*3,cid=pid+1,iid=pid+2,pw=595,ph=Math.round(595*im.h/im.w);
+        if(ph>842){ph=842;pw=Math.round(842*im.w/im.h);}
+        var st="q "+pw+" 0 0 "+ph+" 0 0 cm /Im"+i+" Do Q";
+        addObj(pid+" 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pw+" "+ph+"] /Resources << /XObject << /Im"+i+" "+iid+" 0 R >> >> /Contents "+cid+" 0 R >>\n");
+        addObj(cid+" 0 obj\n<< /Length "+st.length+" >>\nstream\n"+st+"\nendstream\n");
+        addObj(iid+" 0 obj\n<< /Type /XObject /Subtype /Image /Width "+im.w+" /Height "+im.h+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+im.u8.length+" >>\nstream\n",im.u8);
+      });
+      var xref=pos;push("xref\n0 "+(offs.length+1)+"\n0000000000 65535 f \n");
+      offs.forEach(function(o){push(("0000000000"+o).slice(-10)+" 00000 n \n");});
+      push("trailer\n<< /Size "+(offs.length+1)+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
+      return new Blob(chunks,{type:"application/pdf"});
+    }
+    window._buildPdf=buildPdfFromJpgs;
+    async function textToPdfBlob(text){
+      var W=1240,H=1754,PAD=90,LH=44,MAXW=W-PAD*2;
+      var c=document.createElement("canvas");c.width=W;c.height=H;
+      var ctx=c.getContext("2d");ctx.font="28px Tahoma,Arial,sans-serif";
+      var secs=String(text||"").split(/\n\s*---\s*\n/),pages=[],cur=[];
+      function wrapLine(ln){
+        if(!ln.trim())return [""];
+        var words=ln.split(/(\s+)/),out=[],buf="";
+        for(var i=0;i<words.length;i++){
+          var test=buf+words[i];
+          if(ctx.measureText(test).width>MAXW&&buf){out.push(buf);buf=words[i].trimStart();}
+          else buf=test;
+        }
+        if(buf)out.push(buf);
+        return out;
+      }
+      var maxLines=Math.floor((H-PAD*2)/LH);
+      secs.forEach(function(sec,si){
+        if(si>0&&cur.length){pages.push(cur);cur=[];}
+        sec.split(/\r?\n/).forEach(function(raw){
+          wrapLine(raw).forEach(function(wl){
+            cur.push(wl);
+            if(cur.length>=maxLines){pages.push(cur);cur=[];}
+          });
+        });
+      });
+      if(cur.length||!pages.length)pages.push(cur);
+      var jpgs=[];
+      for(var p=0;p<pages.length;p++){
+        progSet(15+Math.round((p/pages.length)*75),"تجهيز صفحة "+(p+1)+" من "+pages.length);
+        await tickUI();
+        ctx.fillStyle="#ffffff";ctx.fillRect(0,0,W,H);
+        ctx.fillStyle="#111827";ctx.font="28px Tahoma,Arial,sans-serif";
+        var y=PAD+28;
+        pages[p].forEach(function(ln){
+          var rtl=/[\u0600-\u06FF]/.test(ln);
+          ctx.direction=rtl?"rtl":"ltr";ctx.textAlign=rtl?"right":"left";
+          ctx.fillText(ln,rtl?(W-PAD):PAD,y);
+          y+=LH;
+        });
+        var ab=await new Promise(function(res){c.toBlob(function(b){b.arrayBuffer().then(res);},"image/jpeg",0.9);});
+        jpgs.push({w:W,h:H,u8:new Uint8Array(ab)});
+      }
+      progSet(95,"حفظ ملف PDF...");await tickUI();
+      return buildPdfFromJpgs(jpgs);
+    }
+    function drawList(){
+      var bx=$("flList");bx.innerHTML="";info();
+      flFiles.forEach(function(f,idx){
+        var r=document.createElement("div");r.className="aurow";
+        var tx=document.createElement("div");tx.className="aut4";
+        var nm=document.createElement("div");nm.className="atn";nm.textContent=f.name;
+        var sz=document.createElement("div");sz.className="ats";sz.textContent=Math.max(1,Math.round(f.size/1024))+" KB";
+        tx.appendChild(nm);tx.appendChild(sz);
+        var dl=document.createElement("button");dl.type="button";dl.className="qx";dl.textContent="✕";dl.setAttribute("aria-label","إزالة");
+        dl.addEventListener("click",function(){flFiles.splice(idx,1);drawList();});
+        r.appendChild(tx);r.appendChild(dl);bx.appendChild(r);
+      });
+    }
+    $("flPick").addEventListener("click",function(){$("flInput").click();});
+    $("flClear").addEventListener("click",function(){flFiles=[];flMode="";$("flText").value="";flBase="ملف-منجز";drawList();msg("");});
+    $("flInput").addEventListener("change",async function(){
+      var list=Array.prototype.slice.call(this.files||[]);this.value="";
+      if(!list.length)return;
+      flFiles=list;flBase=(list[0].name||"ملف").replace(/\.[^.]+$/,"")||"ملف-منجز";drawList();
+      var f=list[0],nm=(f.name||"").toLowerCase();
+      if(list.every(function(x){return /\.(png|jpe?g|webp)$/i.test(x.name||"")||(x.type||"").indexOf("image/")===0;})){
+        flMode="img";msg("جاهز لتحويل "+list.length+" صورة إلى PDF.");return;
+      }
+      if(/\.docx$/i.test(nm)){
+        flMode="docx";progStart("جاري قراءة ملف Word...","");await tickUI();
+        try{progSet(55,"استخراج النصوص...");$("flText").value=await readDocxText(await f.arrayBuffer());progDone("تم فتح ملف Word ✓");msg("تم استخراج نص Word. تقدر تعدله وتحوله لأي صيغة.");}
+        catch(e){progErr("مقدرتش أقرأ ملف Word ده. اتأكد إنه بصيغة .docx مش .doc قديم.");}
+        return;
+      }
+      if(/\.pptx$/i.test(nm)){
+        flMode="pptx";progStart("جاري قراءة ملف PowerPoint...","");await tickUI();
+        try{progSet(55,"استخراج الشرائح...");$("flText").value=await readPptxText(await f.arrayBuffer());progDone("تم فتح ملف PowerPoint ✓");msg("تم استخراج الشرائح (مفصولة بـ ---). تقدر تعدلها وتحولها لأي صيغة.");}
+        catch(e){progErr("مقدرتش أقرأ ملف PowerPoint ده. اتأكد إنه بصيغة .pptx.");}
+        return;
+      }
+      if(/\.pdf$/i.test(nm)){
+        flMode="pdf";progStart("جاري قراءة ملف PDF...","تحميل القارئ...");await tickUI();
+        try{
+          var lib=await loadPdfJs(),pdf=await lib.getDocument({data:await f.arrayBuffer()}).promise,pages=[];
+          for(var p=1;p<=pdf.numPages;p++){
+            progSet(20+Math.round((p/pdf.numPages)*75),"استخراج صفحة "+p+" من "+pdf.numPages);
+            var pg=await pdf.getPage(p),tc=await pg.getTextContent();
+            pages.push(tc.items.map(function(x){return x.str;}).join(" "));
+          }
+          $("flText").value=pages.join("\n---\n");
+          progDone("تم استخراج "+pdf.numPages+" صفحة ✓");
+          msg("تم استخراج "+pdf.numPages+" صفحة. تقدر تحوله لـ Word أو PowerPoint أو صور PNG.");
+        }catch(e){progErr("استخراج نص الـ PDF محتاج اتصال بالإنترنت، أو جرب ملف Word/PowerPoint/صور.");}
+        return;
+      }
+      flMode="txt";
+      try{$("flText").value=await f.text();msg("تم تحميل النص في المحرر.");}catch(e){msg("مقدرتش أقرأ الملف.");}
+    });
+    $("flToPdf").addEventListener("click",async function(){
+      if(flMode==="img"&&flFiles.length){
+        progStart("جاري التحويل إلى PDF...","تجهيز الصور...");await tickUI();
+        try{
+          var imgs=[];
+          for(var i=0;i<flFiles.length;i++){
+            progSet(15+Math.round((i/flFiles.length)*70),"معالجة صورة "+(i+1)+" من "+flFiles.length);
+            imgs.push(await fileToJpgBytes(flFiles[i]));
+          }
+          progSet(92,"تجميع ملف PDF...");await tickUI();
+          dlBlob(buildPdfFromJpgs(imgs),flBase+".pdf");
+          progDone("تم تحميل ملف PDF ✓");msg("تم تحميل ملف PDF ✓");
+        }catch(e){progErr("حصل خطأ أثناء تحويل الصور لـ PDF.");}
+        return;
+      }
+      var tx=$("flText").value.trim();
+      if(!tx){msg("اختار صور أو اكتب/ارفع نص الأول.");return;}
+      progStart("جاري التحويل إلى PDF...","تجهيز الصفحات...");await tickUI();
+      try{
+        var blob=await textToPdfBlob(tx);
+        dlBlob(blob,flBase+".pdf");
+        progDone("تم تحميل ملف PDF ✓");msg("تم تحميل ملف PDF ✓");
+      }catch(e){progErr("حصل خطأ أثناء إنشاء ملف PDF.");}
+    });
+    $("flToDocx").addEventListener("click",async function(){
+      var tx=$("flText").value;if(!tx.trim()){msg("مفيش نص للتحويل. ارفع ملف أو اكتب نص الأول.");return;}
+      progStart("جاري التحويل إلى Word...","");await tickUI();progSet(70,"بناء ملف .docx...");await tickUI();
+      dlBlob(buildDocx(tx),flBase+".docx");progDone("تم تحميل ملف Word ✓");msg("تم تحميل ملف Word (.docx) ✓");
+    });
+    $("flToPptx").addEventListener("click",async function(){
+      var tx=$("flText").value;if(!tx.trim()){msg("مفيش محتوى للتحويل. ارفع ملف أو اكتب نص الأول.");return;}
+      progStart("جاري التحويل إلى PowerPoint...","");await tickUI();progSet(70,"بناء الشرائح...");await tickUI();
+      dlBlob(buildPptx(tx),flBase+".pptx");progDone("تم تحميل ملف PowerPoint ✓");msg("تم تحميل ملف PowerPoint (.pptx) ✓");
+    });
+    $("flToTxt").addEventListener("click",function(){
+      var tx=$("flText").value;if(!tx.trim()){msg("مفيش نص للحفظ.");return;}
+      dlBlob(new Blob([tx],{type:"text/plain;charset=utf-8"}),flBase+".txt");msg("تم حفظ الملف النصي ✓");
+    });
+    $("flPdfImgs").addEventListener("click",async function(){
+      var f=flFiles.filter(function(x){return /\.pdf$/i.test(x.name||"");})[0];
+      if(!f){msg("اختار ملف PDF الأول.");return;}
+      progStart("جاري استخراج صفحات PDF...","تحميل القارئ...");await tickUI();
+      try{
+        var lib=await loadPdfJs(),pdf=await lib.getDocument({data:await f.arrayBuffer()}).promise;
+        for(var p=1;p<=pdf.numPages;p++){
+          progSet(15+Math.round((p/pdf.numPages)*80),"استخراج صفحة "+p+" من "+pdf.numPages);
+          var pg=await pdf.getPage(p),vp=pg.getViewport({scale:2}),c=document.createElement("canvas");
+          c.width=vp.width;c.height=vp.height;
+          await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
+          await new Promise(function(r){c.toBlob(function(b){if(b)dlBlob(b,flBase+"-p"+p+".png");r();},"image/png");});
+        }
+        progDone("تم استخراج "+pdf.numPages+" صورة ✓");msg("تم تحميل "+pdf.numPages+" صورة PNG ✓");
+      }catch(e){progErr("تعذر تحويل الـ PDF لصور (اتأكد من وجود إنترنت أو سلامة الملف).");}
+    });
+    $("flBack").addEventListener("click",goHome);
+  })();
   renderList();renderProgress();tick();setInterval(tick,1000);
 })();
 </script>
-<!--v202611021200-->
+<!--v202612081335-->
 
 
 <script>
 (function(){
-  var V="202610152044",NEWS="اتحدّث التطبيق.";
+  var V="202612081335",NEWS="اتضاف قسم تعديل وتحويل الملفات (PDF / Word / PowerPoint / صور).";
   try{
     var seen=localStorage.getItem("app-version");localStorage.setItem("app-version",V);
     if(!seen||seen===V)return;
@@ -3372,7 +4054,7 @@ if("serviceWorker" in navigator){
       window.scrollTo(0,0);
     });
   });
-  ["vHome","vIndex","vDiary","vExams","vProg","vQuran","vLb","vCh","vAud","vPlan"].forEach(function(id){var v=document.getElementById(id);if(v)mo.observe(v,{attributes:true,attributeFilter:["hidden"]});});
+  ["vHome","vIndex","vDiary","vExams","vProg","vQuran","vLb","vCh","vAud","vPlan","vFiles"].forEach(function(id){var v=document.getElementById(id);if(v)mo.observe(v,{attributes:true,attributeFilter:["hidden"]});});
   /* scroll-linked bits: progress bar, header parallax, back-to-top */
   var h1=document.querySelector("main>h1"),sub=document.querySelector("main>.sub"),tick=false;
   function onScroll(){
