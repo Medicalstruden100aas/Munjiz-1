@@ -1260,8 +1260,16 @@ html.nsopen,html.nsopen body{overflow:hidden}
   var state={items:[],date:"",seeded:[]};
   try{var sv=localStorage.getItem(KEY);if(sv){var p=JSON.parse(sv);if(p&&Array.isArray(p.items)){state=p;if(!Array.isArray(state.seeded))state.seeded=[];}else if(p&&p.v>=3){state._down=p;}}}catch(e){}
   function uid(){return "i"+Math.random().toString(36).slice(2,9)}
-  if(state.seeded.indexOf("erd_v2_w1")<0){
+  if(state.seeded.indexOf("erd_v3")<0){
+    var prevErd={};
+    state.items.forEach(function(it){
+      if((it.blk||"ERD")==="ERD"&&(it.done||it.rev||it.rc)){
+        prevErd[(it.subject||"")+"|"+String(it.name||"").replace(/^Lec\([^)]*\):\s*/i,"").toLowerCase().trim()]={done:it.done,doneOn:it.doneOn,rev:it.rev,rc:it.rc,t:it.t};
+      }
+    });
     state.items=state.items.filter(function(it){return it.blk&&it.blk!=="CNS"&&it.blk!=="ERD";});
+    state.seeded=state.seeded.filter(function(s){return s!=="erd_v2_w1"&&s!=="erd_v2_rest";});
+    state._prevErd=prevErd;
     state._saveNow=true;
   }
   BATCHES.forEach(function(bt){
@@ -1280,6 +1288,16 @@ html.nsopen,html.nsopen body{overflow:hidden}
     if(D.carried)state.carried=D.carried;if(D.collapsed)state.collapsed=D.collapsed;if(D.opts)state.opts=D.opts;if(D.loc)state.loc=D.loc;if(D.todayDay)state.todayDay=D.todayDay;
     state._saveNow=true;
   }
+  if(state._prevErd){
+    state.items.forEach(function(it){
+      if(it.blk!=="ERD")return;
+      var k=(it.subject||"")+"|"+String(it.name||"").replace(/^Lec\([^)]*\):\s*/i,"").toLowerCase().trim();
+      var pv=state._prevErd[k];
+      if(pv){it.done=!!pv.done;if(pv.doneOn)it.doneOn=pv.doneOn;if(pv.rev)it.rev=true;if(pv.rc)it.rc=pv.rc;if(pv.t)it.t=pv.t;}
+    });
+    delete state._prevErd;
+  }
+  if(state.seeded.indexOf("erd_v3")<0)state.seeded.push("erd_v3");
   if(!state.opts||typeof state.opts!=="object")state.opts={streak:true,hideDone:false,streakSet:true};
   if(!state.opts.streakSet){state.opts.streak=true;state.opts.streakSet=true;}
   state.items.forEach(function(it){if(!it.id)it.id=uid();if(!it.blk){it.blk="ERD";it.kind="lec";}});
@@ -1447,7 +1465,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
     var weeks=[],seen={};
     state.items.forEach(function(it,i){
       if((it.blk||"ERD")!==curBlk||(it.kind||"lec")!==curKind)return;
-      var w=curBlk==="EBM"?"":(it.week||"الأسبوع السابع");if(!seen[w]){seen[w]={name:w,subs:[],idx:{}};weeks.push(seen[w]);}
+      var w=curBlk==="EBM"?"":(it.week||"باقي المواد");if(!seen[w]){seen[w]={name:w,subs:[],idx:{}};weeks.push(seen[w]);}
       var g=seen[w],sj=it.subject||"";if(!g.idx[sj]){g.idx[sj]={name:sj,list:[]};g.subs.push(g.idx[sj]);}
       g.idx[sj].list.push(i);
     });
@@ -3998,12 +4016,12 @@ html.nsopen,html.nsopen body{overflow:hidden}
   renderList();renderProgress();tick();setInterval(tick,1000);
 })();
 </script>
-<!--v202612081335-->
+<!--v202612081535-->
 
 
 <script>
 (function(){
-  var V="202612081335",NEWS="اتضاف قسم تعديل وتحويل الملفات (PDF / Word / PowerPoint / صور).";
+  var V="202612081535",NEWS="اتضاف قسم تعديل وتحويل الملفات (PDF / Word / PowerPoint / صور).";
   try{
     var seen=localStorage.getItem("app-version");localStorage.setItem("app-version",V);
     if(!seen||seen===V)return;
