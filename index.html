@@ -1269,6 +1269,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
     });
     state.items=state.items.filter(function(it){return it.blk&&it.blk!=="CNS"&&it.blk!=="ERD";});
     state.seeded=state.seeded.filter(function(s){return s!=="erd_v2_w1"&&s!=="erd_v2_rest";});
+    state.badges={};state.badgeEarned={};
     state._prevErd=prevErd;
     state._saveNow=true;
   }
@@ -4016,12 +4017,12 @@ html.nsopen,html.nsopen body{overflow:hidden}
   renderList();renderProgress();tick();setInterval(tick,1000);
 })();
 </script>
-<!--v202612081535-->
+<!--v202612081540-->
 
 
 <script>
 (function(){
-  var V="202612081535",NEWS="اتضاف قسم تعديل وتحويل الملفات (PDF / Word / PowerPoint / صور).";
+  var V="202612081540",NEWS="اتضاف قسم تعديل وتحويل الملفات (PDF / Word / PowerPoint / صور).";
   try{
     var seen=localStorage.getItem("app-version");localStorage.setItem("app-version",V);
     if(!seen||seen===V)return;
