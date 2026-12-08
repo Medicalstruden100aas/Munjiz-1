@@ -1173,11 +1173,10 @@ html.nsopen,html.nsopen body{overflow:hidden}
 (function(){
   var KEY="lectures-tracker-v2";
   var BATCHES=[
-  {id:"erd_v2_w1",week:"الأسبوع الأول",groups:[
+  {id:"erd_v4_w1",week:"الأسبوع الأول",groups:[
     ["Anatomy",[
       "Lec(1): Anatomy of Endocrine Glands, Hypothalamus & Pituitary gland",
-      "Lec(2): Anatomy of Thyroid and parathyroid glands",
-      "Lec(3): Anatomy of Suprarenal Glands & Pancreas"
+      "Lec(2): Anatomy of Thyroid and parathyroid glands"
     ]],
     ["Histology",[
       "Lec(1): Overview of Histology of Endocrine glands"
@@ -1192,7 +1191,25 @@ html.nsopen,html.nsopen body{overflow:hidden}
       "Lec(2): Insulin and Glucagon"
     ]]
   ]},
-  {id:"erd_v2_rest",week:"باقي المواد",groups:[
+  {id:"erd_v4_w2",week:"الأسبوع الثاني",groups:[
+    ["Anatomy",[
+      "Lec(3): Anatomy of Suprarenal Glands & Pancreas"
+    ]],
+    ["Histology",[
+      "Lec(2): Histology of Male genital system 1",
+      "Lec(3): Histology of Male genital system 2"
+    ]],
+    ["Physiology",[
+      "Lec(4): Thyroid hormones",
+      "Lec(5): Hormonal control of calcium metabolism",
+      "Lec(6): Normal function of adrenal gland"
+    ]],
+    ["Pathology",[
+      "Lec(1): Pituitary Gland",
+      "Lec(2): Pathology of thyroid & parathyroid glands I"
+    ]]
+  ]},
+  {id:"erd_v4_rest",week:"باقي المواد",groups:[
     ["Anatomy",[
       "Lec(4): Anatomy of male reproductive system",
       "Lec(5): Anatomy of Female reproductive system",
@@ -1203,14 +1220,9 @@ html.nsopen,html.nsopen body{overflow:hidden}
       "Lec(10): Anatomy of the Perineum"
     ]],
     ["Histology",[
-      "Lec(2): Histology of Male genital system 1",
-      "Lec(3): Histology of Male genital system 2",
       "Lec(4): Histology of Female genital system"
     ]],
     ["Physiology",[
-      "Lec(4): Thyroid hormones",
-      "Lec(5): Hormonal control of calcium metabolism",
-      "Lec(6): Normal function of adrenal gland",
       "Lec(7): Endocrine Pancreas",
       "Lec(8): The Male reproductive physiology",
       "Lec(9): The Female Reproductive System and Ovarian cycle",
@@ -1233,8 +1245,6 @@ html.nsopen,html.nsopen body{overflow:hidden}
       "Lec(2): Sexually transmitted parasites"
     ]],
     ["Pathology",[
-      "Lec(1): Pituitary Gland",
-      "Lec(2): Pathology of thyroid & parathyroid glands I",
       "Lec(3): Pathology of thyroid & parathyroid glands II",
       "Lec(4): Adrenal Gland Tumours",
       "Lec(5): Diseases of the prostate",
@@ -1260,7 +1270,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
   var state={items:[],date:"",seeded:[]};
   try{var sv=localStorage.getItem(KEY);if(sv){var p=JSON.parse(sv);if(p&&Array.isArray(p.items)){state=p;if(!Array.isArray(state.seeded))state.seeded=[];}else if(p&&p.v>=3){state._down=p;}}}catch(e){}
   function uid(){return "i"+Math.random().toString(36).slice(2,9)}
-  if(state.seeded.indexOf("erd_v3")<0){
+  if(state.seeded.indexOf("erd_v4")<0){
     var prevErd={};
     state.items.forEach(function(it){
       if((it.blk||"ERD")==="ERD"&&(it.done||it.rev||it.rc)){
@@ -1268,8 +1278,8 @@ html.nsopen,html.nsopen body{overflow:hidden}
       }
     });
     state.items=state.items.filter(function(it){return it.blk&&it.blk!=="CNS"&&it.blk!=="ERD";});
-    state.seeded=state.seeded.filter(function(s){return s!=="erd_v2_w1"&&s!=="erd_v2_rest";});
-    state.badges={};state.badgeEarned={};
+    state.seeded=state.seeded.filter(function(s){return s.indexOf("erd_")!==0;});
+    if(state.seeded.indexOf("erd_v3")<0){state.badges={};state.badgeEarned={};}
     state._prevErd=prevErd;
     state._saveNow=true;
   }
@@ -1298,7 +1308,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
     });
     delete state._prevErd;
   }
-  if(state.seeded.indexOf("erd_v3")<0)state.seeded.push("erd_v3");
+  if(state.seeded.indexOf("erd_v4")<0)state.seeded.push("erd_v4");
   if(!state.opts||typeof state.opts!=="object")state.opts={streak:true,hideDone:false,streakSet:true};
   if(!state.opts.streakSet){state.opts.streak=true;state.opts.streakSet=true;}
   state.items.forEach(function(it){if(!it.id)it.id=uid();if(!it.blk){it.blk="ERD";it.kind="lec";}});
@@ -1470,7 +1480,7 @@ html.nsopen,html.nsopen body{overflow:hidden}
       var g=seen[w],sj=it.subject||"";if(!g.idx[sj]){g.idx[sj]={name:sj,list:[]};g.subs.push(g.idx[sj]);}
       g.idx[sj].list.push(i);
     });
-    var WORD=["الأسبوع الأول","باقي المواد","المحاضرات","السكاشن"];
+    var WORD=["الأسبوع الأول","الأسبوع الثاني","باقي المواد","المحاضرات","السكاشن"];
     weeks.sort(function(a,b){var i=WORD.indexOf(a.name),j=WORD.indexOf(b.name);return (i<0?98:i)-(j<0?98:j)});
     var ORDER=["Anatomy","Histology","Physiology","Biochemistry","Microbiology","Parasitology","Pathology","Pharmacology","Sections"];
     weeks.forEach(function(g){g.subs.sort(function(a,b){var i=ORDER.indexOf(a.name),j=ORDER.indexOf(b.name);return (i<0?99:i)-(j<0?99:j)});});
@@ -4018,12 +4028,12 @@ html.nsopen,html.nsopen body{overflow:hidden}
   renderList();renderProgress();tick();setInterval(tick,1000);
 })();
 </script>
-<!--v202612081550-->
+<!--v202612090100-->
 
 
 <script>
 (function(){
-  var V="202612081550",NEWS="اتضاف قسم تعديل وتحويل الملفات (PDF / Word / PowerPoint / صور).";
+  var V="202612090100",NEWS="اتضاف قسم تعديل وتحويل الملفات (PDF / Word / PowerPoint / صور).";
   try{
     var seen=localStorage.getItem("app-version");localStorage.setItem("app-version",V);
     if(!seen||seen===V)return;
