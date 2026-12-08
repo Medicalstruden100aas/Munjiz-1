@@ -2004,14 +2004,15 @@ html.nsopen,html.nsopen body{overflow:hidden}
       ctx.fillStyle="#f8fafc";ctx.fillRect(0,0,W,H);
       ctx.fillStyle="#1e293b";ctx.direction="rtl";ctx.textAlign="right";ctx.font="bold 32px 'Readex Pro',Tahoma,Arial,sans-serif";
       ctx.fillText((p.name||"جدول المذاكرة")+" ("+(pi+1)+"/"+chunks.length+")",W-PAD,64);
-      ctx.fillStyle="#64748b";ctx.direction="ltr";ctx.textAlign="left";ctx.font="600 18px 'Readex Pro',Tahoma,Arial,sans-serif";
-      ctx.fillText("Munjiz · "+plLabel(keys[0])+" → "+plLabel(keys[keys.length-1]),PAD,62);
+      function arDt(k){var d=new Date(k+"T12:00:00");return d.getDate()+"\u200F/\u200F"+(d.getMonth()+1);}
+      ctx.fillStyle="#64748b";ctx.direction="rtl";ctx.textAlign="left";ctx.font="600 18px 'Readex Pro',Tahoma,Arial,sans-serif";
+      ctx.fillText(arDt(keys[0])+" ← "+arDt(keys[keys.length-1]),PAD,62);
       var topY=94,hdrH=74,rowH=(H-topY-hdrH-PAD)/2;
       grp.forEach(function(k,idx){
         var x=W-PAD-(idx+1)*colW,cw=colW-10,cx=x+5,dt=new Date(k+"T12:00:00");
         ctx.fillStyle="#2f3e50";rrect(cx,topY,cw,hdrH-4,14);ctx.fill();
         ctx.fillStyle="#ffffff";ctx.direction="rtl";ctx.textAlign="center";ctx.font="bold 23px 'Readex Pro',Tahoma,Arial,sans-serif";
-        ctx.fillText(QN[dt.getDay()]+" "+dt.getDate()+"/"+(dt.getMonth()+1),cx+cw/2,topY+44);
+        ctx.fillText(QN[dt.getDay()]+" "+arDt(k),cx+cw/2,topY+44);
         [["s","هذاكر",topY+hdrH,"#ffffff","#2f3e50"],["r","هراجع",topY+hdrH+rowH,"#ffffff","#b45309"]].forEach(function(rw){
           var ry=rw[2]+4,rh=rowH-10,d=p.days[k]||{};
           ctx.fillStyle=rw[3];rrect(cx,ry,cw,rh,14);ctx.fill();
@@ -4017,12 +4018,12 @@ html.nsopen,html.nsopen body{overflow:hidden}
   renderList();renderProgress();tick();setInterval(tick,1000);
 })();
 </script>
-<!--v202612081540-->
+<!--v202612081550-->
 
 
 <script>
 (function(){
-  var V="202612081540",NEWS="اتضاف قسم تعديل وتحويل الملفات (PDF / Word / PowerPoint / صور).";
+  var V="202612081550",NEWS="اتضاف قسم تعديل وتحويل الملفات (PDF / Word / PowerPoint / صور).";
   try{
     var seen=localStorage.getItem("app-version");localStorage.setItem("app-version",V);
     if(!seen||seen===V)return;
