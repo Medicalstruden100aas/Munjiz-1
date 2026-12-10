@@ -3354,15 +3354,34 @@ body.dark .qram-pts{color:#ffd23f}
   function lbS(){return state.lb;}
   function lbCounts(){var S=0,R=0;state.items.forEach(function(it){if((it.kind||"lec")!=="lec")return;if(it.done)S++;R+=it.rc||0;});return {s:S,r:R};}
   var PTS_FROM=20261208;
+  function lbBackfill(lb){
+    var byD={};
+    state.items.forEach(function(it){
+      if((it.kind||"lec")!=="lec"||!it.done||!it.doneOn)return;
+      if(dyNum(it.doneOn)>=PTS_FROM)byD[it.doneOn]=(byD[it.doneOn]||0)+1;
+    });
+    var ch=false;
+    Object.keys(byD).forEach(function(d){
+      var e=lb.led[d]||(lb.led[d]={s:0,r:0});
+      if((e.s||0)<byD[d]){e.s=byD[d];ch=true;}
+    });
+    return ch;
+  }
   function lbInit(){
     var lb=lbS();if(!lb.id)lb.id=Date.now().toString(36)+Math.random().toString(36).slice(2,12);
     if(!lb.snap){lb.snap=lbCounts();lb.base=0;lb.led={};}
     if(!lb.led)lb.led={};
-    if(!lb.ptsCut20261208v2){
+    var ch=false;
+    if(!lb.ptsCut20261208v3){
       lb.base=0;
       Object.keys(lb.led).forEach(function(d){if(!(dyNum(d)>=PTS_FROM))delete lb.led[d];});
-      lb.ptsCut20261208v2=true;lbPushed="";qsave();
+      lbBackfill(lb);
+      lb.snap=lbCounts();
+      lb.ptsCut20261208v3=true;lbPushed="";ch=true;
+    }else if(lbBackfill(lb)){
+      lb.snap=lbCounts();lbPushed="";ch=true;
     }
+    if(ch)qsave();
   }
   function lbDelta(){
     var lb=lbS();if(!lb.snap)return false;var c=lbCounts(),dS=c.s-lb.snap.s,dR=c.r-lb.snap.r;
@@ -3514,7 +3533,7 @@ body.dark .qram-pts{color:#ffd23f}
     var e=$("chMeLine");e.innerHTML="";e.appendChild(document.createTextNode("اسم المستخدم بتاعك: "));e.appendChild(qEl("b",null,meS().u));
     var b=qEl("button","qa","تغيير");b.type="button";b.addEventListener("click",function(){unGate(true);});e.appendChild(b);
     if(!meS().ok){e.appendChild(qEl("span",null," ⚠️ اسمك لسه ما اتسجّلش على السيرفر "));var rb=qEl("button","qa","إعادة المحاولة");rb.type="button";rb.addEventListener("click",function(){unRetry();setTimeout(function(){chMeLine();chLoad();},1500);});e.appendChild(rb);}
-    if(chSrv===false){var s=qEl("div",null,"⚠️ سيرفر المتصدرين لسه على نسخة قديمة، فالبحث والتحديات العامة مش هيشتغلوا لحد ما تحدّث كود Apps Script (الخطوات في README_LEADERBOARD.txt).");s.style.cssText="width:100%;color:#c0463d;line-height:1.7";e.appendChild(s);}
+    if(chSrv===false||chSrv4===false){var s=qEl("div",null,"⚠️ سيرفر Google Apps Script لسه على النسخة القديمة. حدّث كود leaderboard-apps-script.gs هناك (Deploy ← New version) عشان تشتغل صلاحية الطرد وتحديث نقاط الكل.");s.style.cssText="width:100%;color:#c0463d;line-height:1.7";e.appendChild(s);}
   }
   function renderCh(){
     lbInit();lbDelta();var ok=!!meS().u;$("chNeed").hidden=ok;$("chMain").hidden=!ok;
@@ -3671,7 +3690,7 @@ body.dark .qram-pts{color:#ffd23f}
     var pb=$("chPickBox");pb.innerHTML="";
     chPick.forEach(function(u){var x=qEl("button",null,u.u+" ×");x.type="button";x.setAttribute("aria-pressed","true");x.addEventListener("click",function(){chPick=chPick.filter(function(y){return y.h!==u.h;});chResDraw();});pb.appendChild(x);});
   }
-  var chVisSel="pub",chPubData=null,chSrvOld=false,chSrv=null,chTgtSel="0";
+  var chVisSel="pub",chPubData=null,chSrvOld=false,chSrv=null,chSrv4=null,chTgtSel="0";
   function chTgtDraw(){
     var box=$("chTgt");if(!box)return;
     qChips(box,[["0","بدون"],["10","10 محاضرات"],["15","15 محاضرة"],["20","20 محاضرة"],["25","25 محاضرة"],["c","مخصص"]],function(k){return k===chTgtSel;},function(k){
@@ -3679,7 +3698,7 @@ body.dark .qram-pts{color:#ffd23f}
     });
   }
   chTgtDraw();
-  function chVer(){if(!LB_API||chSrv!==null)return;chGet("a=ver").then(function(j){chSrv=!!(j&&j.v>=3);chMeLine();}).catch(function(){});}
+  function chVer(){if(!LB_API||chSrv!==null)return;chGet("a=ver").then(function(j){chSrv=!!(j&&j.v>=3);chSrv4=!!(j&&j.v>=4);chMeLine();}).catch(function(){});}
   function chVisDraw(){
     qChips($("chVis"),[["pub","🌐 عام"],["pri","🔒 خاص"]],function(k){return k===chVisSel;},function(k){chVisSel=k;chVisDraw();});
     $("chVisH").textContent=chVisSel==="pub"?"بيظهر في قايمة التحديات الشغالة، وأي حد ينضم له بضغطة.":"بيظهر في القايمة بس محتاج كود تديه لصحابك علشان ينضموا.";
@@ -4199,12 +4218,12 @@ body.dark .qram-pts{color:#ffd23f}
   renderList();renderProgress();tick();setInterval(tick,1000);
 })();
 </script>
-<!--v202612101945-->
+<!--v202612102005-->
 
 
 <script>
 (function(){
-  var V="202612101945",NEWS="تم تصفير النقاط القديمة وبداية احتساب النقاط من 8 ديسمبر.";
+  var V="202612102005",NEWS="تم تصفير النقاط القديمة وبداية احتساب النقاط من 8 ديسمبر.";
   try{
     var seen=localStorage.getItem("app-version");localStorage.setItem("app-version",V);
     if(!seen||seen===V)return;

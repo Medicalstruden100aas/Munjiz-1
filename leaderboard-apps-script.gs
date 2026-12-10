@@ -97,7 +97,7 @@ function doGet(e) {
     return out_(top_(p));
   }
   if (a === "ver") {
-    return out_({ ok: true, v: 3 });
+    return out_({ ok: true, v: 4 });
   }
   if (a === "clist") {
     return out_(clist_(p));
