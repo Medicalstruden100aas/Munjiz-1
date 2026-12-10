@@ -6,6 +6,13 @@ var MAX_USERS = 300;
 var MAX_MEMBERS = 8;
 var SALT = "manjiz-v1";
 var CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+var PTS_FROM_NUM = 20261208;
+var PTS_CUTOFF_MS = Date.UTC(2026, 11, 10, 12, 15, 0);
+function dayNum_(d) {
+  var p = String(d || "").split("-");
+  if (p.length !== 3) return 0;
+  return (Number(p[0]) || 0) * 10000 + (Number(p[1]) || 0) * 100 + (Number(p[2]) || 0);
+}
 
 function ss_() {
   return SpreadsheetApp.getActive();
@@ -101,7 +108,7 @@ function doGet(e) {
   if (a === "cmine") {
     return out_(cmine_(p));
   }
-  if (a === "ureg" || a === "lec" || a === "cnew" || a === "cjoin" || a === "cleave" || a === "cdecline") {
+  if (a === "ureg" || a === "lec" || a === "cnew" || a === "cjoin" || a === "cleave" || a === "cdecline" || a === "ckick") {
     var lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
@@ -118,20 +125,38 @@ function doGet(e) {
 
 function top_(p) {
   var rows = rows_(SHEET);
-  var week = "w" + String(p.week || "");
+  var weekRaw = String(p.week || "");
+  var week = "w" + weekRaw;
+  var wkFrom = Math.max(PTS_FROM_NUM, dayNum_(weekRaw) || PTS_FROM_NUM);
   var me = String(p.id || "");
+  var drows = rows_(DAILY);
+  var dAll = {}, dWk = {};
+  for (var j = 0; j < drows.length; j++) {
+    var dr = drows[j];
+    var dStr = String(dr[1] || "");
+    if (dStr.indexOf("d") !== 0) continue;
+    var dn = dayNum_(dStr.slice(1));
+    if (dn < PTS_FROM_NUM) continue;
+    var pts = (Number(dr[2]) || 0) * 2;
+    var uid = String(dr[0]);
+    dAll[uid] = (dAll[uid] || 0) + pts;
+    if (dn >= wkFrom) dWk[uid] = (dWk[uid] || 0) + pts;
+  }
   var list = [];
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i];
     if (String(r[0]) === "id" || isNaN(Number(r[5]))) {
       continue;
     }
+    var uid2 = String(r[0]);
+    var ts = new Date(r[6]).getTime();
+    var stale = isNaN(ts) || ts < PTS_CUTOFF_MS;
     list.push({
       name: r[1],
       juz: r[2],
-      all: r[5],
-      wk: String(r[3]) === week ? r[4] : 0,
-      me: String(r[0]) === me
+      all: stale ? (dAll[uid2] || 0) : r[5],
+      wk: stale ? (dWk[uid2] || 0) : (String(r[3]) === week ? r[4] : 0),
+      me: uid2 === me
     });
   }
   list.sort(function (a, b) {
@@ -219,12 +244,12 @@ function cmine_(p) {
       var d = {};
       for (var x = 0; x < days.length; x++) {
         if (days[x]) {
-          d[days[x]] = dmap[mem[j] + "|d" + days[x]] || 0;
+          d[days[x]] = dayNum_(days[x]) >= PTS_FROM_NUM ? (dmap[mem[j] + "|d" + days[x]] || 0) : 0;
         }
       }
       members.push({ name: u.u, h: u.h, me: mem[j] === me, d: d });
     }
-    list.push({ code: String(r[0]), title: String(r[1]), vis: String(r[6] || "pri"), pending: !inMem, members: members });
+    list.push({ code: String(r[0]), title: String(r[1]), vis: String(r[6] || "pri"), pending: !inMem, owner: String(r[2]) === me, members: members });
   }
   return { list: list };
 }
@@ -329,14 +354,38 @@ function cact_(a, p) {
       }
       mem.push(id);
     }
+    inv2 = inv2.filter(function (x) {
+      return x !== id;
+    });
+  } else if (a === "ckick") {
+    if (String(r[2]) !== id) {
+      return { error: "not owner" };
+    }
+    var th = String(p.target || "");
+    var tid = "";
+    for (var uid2 in us) {
+      if (us[uid2].h === th) {
+        tid = uid2;
+        break;
+      }
+    }
+    if (!tid || tid === id) {
+      return { error: "bad target" };
+    }
+    mem = mem.filter(function (x) {
+      return x !== tid;
+    });
+    inv2 = inv2.filter(function (x) {
+      return x !== tid;
+    });
   } else {
     mem = mem.filter(function (x) {
       return x !== id;
     });
+    inv2 = inv2.filter(function (x) {
+      return x !== id;
+    });
   }
-  inv2 = inv2.filter(function (x) {
-    return x !== id;
-  });
   if (mem.length === 0) {
     sh.deleteRow(row);
     return { ok: true };
