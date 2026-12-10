@@ -3349,7 +3349,7 @@ body.dark .qram-pts{color:#ffd23f}
   });
   $("qBack").addEventListener("click",goHome);
   /* قائمة المتصدرين: نقاط محلية + مشاركة اختيارية باسم وهمي */
-  var LB_API="https://script.google.com/macros/s/AKfycbzBW_aSkeLWEAMjA_ZPm9zATkfEUXENSjyTg5qbyEzJiolVEbkYiZ0DNtjG8vm8-lTQ/exec";   /* رابط السيرفر (Google Apps Script) — شوف README_LEADERBOARD.txt. لو فاضي القايمة بتعرضك إنت بس */
+  var LB_API="https://script.google.com/macros/s/AKfycby2aViX5ufFSEpNymYiVmFLWdSkvotjZuqzPdWgiwqS0kpIbO5b2tiA7wVDSfdxAJhqow/exec";   /* رابط السيرفر (Google Apps Script) — شوف README_LEADERBOARD.txt. لو فاضي القايمة بتعرضك إنت بس */
   var lbTab="wk",lbCache=null,lbCnt=0,lbForce=false,lbPushed="",lbLastPush=0,lbFetchAt=0;
   function lbS(){return state.lb;}
   function lbCounts(){var S=0,R=0;state.items.forEach(function(it){if((it.kind||"lec")!=="lec")return;if(it.done)S++;R+=it.rc||0;});return {s:S,r:R};}
@@ -4218,12 +4218,12 @@ body.dark .qram-pts{color:#ffd23f}
   renderList();renderProgress();tick();setInterval(tick,1000);
 })();
 </script>
-<!--v202612102005-->
+<!--v202612102020-->
 
 
 <script>
 (function(){
-  var V="202612102005",NEWS="تم تصفير النقاط القديمة وبداية احتساب النقاط من 8 ديسمبر.";
+  var V="202612102020",NEWS="تم تصفير النقاط القديمة وبداية احتساب النقاط من 8 ديسمبر.";
   try{
     var seen=localStorage.getItem("app-version");localStorage.setItem("app-version",V);
     if(!seen||seen===V)return;
