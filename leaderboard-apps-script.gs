@@ -7,7 +7,7 @@ var MAX_MEMBERS = 8;
 var SALT = "manjiz-v1";
 var CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 var PTS_FROM_NUM = 20261208;
-var PTS_CUTOFF_MS = Date.UTC(2026, 11, 10, 12, 15, 0);
+var PTS_CUTOFF_MS = Date.UTC(2026, 11, 10, 18, 25, 0);
 function dayNum_(d) {
   var p = String(d || "").split("-");
   if (p.length !== 3) return 0;

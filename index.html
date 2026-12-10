@@ -3355,16 +3355,21 @@ body.dark .qram-pts{color:#ffd23f}
   function lbCounts(){var S=0,R=0;state.items.forEach(function(it){if((it.kind||"lec")!=="lec")return;if(it.done)S++;R+=it.rc||0;});return {s:S,r:R};}
   var PTS_FROM=20261208;
   function lbBackfill(lb){
-    var byD={};
+    var byD={},td=dayKey(),revTd=0;
     state.items.forEach(function(it){
-      if((it.kind||"lec")!=="lec"||!it.done||!it.doneOn)return;
-      if(dyNum(it.doneOn)>=PTS_FROM)byD[it.doneOn]=(byD[it.doneOn]||0)+1;
+      if((it.kind||"lec")!=="lec")return;
+      if(it.done&&it.doneOn&&dyNum(it.doneOn)>=PTS_FROM)byD[it.doneOn]=(byD[it.doneOn]||0)+1;
+      if(state.revDay&&state.revDay[it.id]===td)revTd++;
     });
     var ch=false;
     Object.keys(byD).forEach(function(d){
       var e=lb.led[d]||(lb.led[d]={s:0,r:0});
-      if((e.s||0)<byD[d]){e.s=byD[d];ch=true;}
+      if(e.s!==byD[d]){e.s=byD[d];ch=true;}
     });
+    if(dyNum(td)>=PTS_FROM){
+      var et=lb.led[td]||(lb.led[td]={s:0,r:0});
+      if((et.r||0)<revTd){et.r=revTd;ch=true;}
+    }
     return ch;
   }
   function lbInit(){
@@ -3372,12 +3377,15 @@ body.dark .qram-pts{color:#ffd23f}
     if(!lb.snap){lb.snap=lbCounts();lb.base=0;lb.led={};}
     if(!lb.led)lb.led={};
     var ch=false;
-    if(!lb.ptsCut20261208v3){
+    if(!lb.ptsCut20261208v6){
       lb.base=0;
-      Object.keys(lb.led).forEach(function(d){if(!(dyNum(d)>=PTS_FROM))delete lb.led[d];});
+      Object.keys(lb.led).forEach(function(d){
+        if(!(dyNum(d)>=PTS_FROM))delete lb.led[d];
+        else lb.led[d].r=0;
+      });
       lbBackfill(lb);
       lb.snap=lbCounts();
-      lb.ptsCut20261208v3=true;lbPushed="";ch=true;
+      lb.ptsCut20261208v6=true;lbPushed="";ch=true;
     }else if(lbBackfill(lb)){
       lb.snap=lbCounts();lbPushed="";ch=true;
     }
@@ -3388,12 +3396,13 @@ body.dark .qram-pts{color:#ffd23f}
     if(!dS&&!dR)return false;var d=dayKey(),e=lb.led[d]||(lb.led[d]={s:0,r:0});e.s+=dS;e.r+=dR;lb.snap=c;qsave();return true;
   }
   function lbPts(){
-    var lb=lbS(),q=qS(),wk={},days={};qWeek().forEach(function(c){wk[c.k]=1;});
+    var lb=lbS(),q=qS(),wk={},days={},schedD={};qWeek().forEach(function(c){wk[c.k]=1;});
     function add(d,v){if(dyNum(d)>=PTS_FROM)days[d]=(days[d]||0)+v;}
     Object.keys(lb.led||{}).forEach(function(d){add(d,2*(lb.led[d].s||0)+(lb.led[d].r||0));});
-    Object.keys(q.wlog).forEach(function(d){add(d,5*q.wlog[d]);});
-    Object.keys(q.slog).forEach(function(d){add(d,q.slog[d]);});
-    Object.keys(q.adh).forEach(function(d){add(d,10*((q.adh[d].m?1:0)+(q.adh[d].e?1:0)));});
+    Object.keys(q.wlog||{}).forEach(function(d){add(d,5*q.wlog[d]);});
+    (q.sched||[]).forEach(function(it){Object.keys(it.log||{}).forEach(function(d){if(it.log[d])schedD[d]=(schedD[d]||0)+(it.pts||3);});});
+    var sKeys={};Object.keys(q.slog||{}).forEach(function(d){sKeys[d]=1;});Object.keys(schedD).forEach(function(d){sKeys[d]=1;});
+    Object.keys(sKeys).forEach(function(d){add(d,Math.max((q.slog&&q.slog[d])||0,schedD[d]||0));});
     Object.keys(q.ramDone||{}).forEach(function(id){var d=q.ramDone[id];if(d)add(d,15);});
     var all=0,w=0;Object.keys(days).forEach(function(d){all+=days[d];if(wk[d])w+=days[d];});
     return {all:Math.max(0,all),wk:Math.max(0,w)};
@@ -4218,12 +4227,12 @@ body.dark .qram-pts{color:#ffd23f}
   renderList();renderProgress();tick();setInterval(tick,1000);
 })();
 </script>
-<!--v202612102020-->
+<!--v202612102035-->
 
 
 <script>
 (function(){
-  var V="202612102020",NEWS="تم تصفير النقاط القديمة وبداية احتساب النقاط من 8 ديسمبر.";
+  var V="202612102035",NEWS="تم تصفير النقاط القديمة وبداية احتساب النقاط من 8 ديسمبر.";
   try{
     var seen=localStorage.getItem("app-version");localStorage.setItem("app-version",V);
     if(!seen||seen===V)return;
