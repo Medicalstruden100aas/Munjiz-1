@@ -901,17 +901,7 @@ body.dark .qram-pts{color:#ffd23f}
     <div class="cal" id="cal" aria-hidden="true"></div>
   </section>
   <section class="list today" aria-label="هذاكر النهاردة">
-    <div class="wk"><span>هذاكر النهاردة<button class="tip" id="tipBtn" aria-label="اقتراح د عاصم أشرف" aria-expanded="false" aria-controls="tipBox">!</button></span><small id="tcount"></small></div>
-    <div class="tipbox" id="tipBox" hidden>
-      <h3>اقتراح د عاصم أشرف</h3>
-      <p>وأنت بتعمل الجدول اليومي يُفضّل تحط المهام بالشكل دا:</p>
-      <ul>
-        <li><b class="r">محاضرة صعبة</b> + <b class="o">محاضرة متوسطة</b></li>
-        <li><b class="r">محاضرة صعبة</b> + <b class="g">محاضرتين سهلين</b></li>
-        <li><b class="o">محاضرتين متوسطين</b> + <b class="g">محاضرة سهلة</b></li>
-      </ul>
-      <p>طبعا لو خلصت وفيك نفس وعايز تكمل ضيف محاضرات وكمل يا بطل 💪🏻</p>
-    </div>
+    <div class="wk"><span>هذاكر النهاردة</span><small id="tcount"></small></div>
     <div id="todayList"></div>
     <div class="row" style="padding:12px 16px;margin:0"><button class="p" id="pickBtn">اختار المحاضرات</button><button type="button" id="sugBtn">اقتراح اليوم</button></div>
     <p class="hint" id="sugMsg" aria-live="polite" style="padding:0 16px 12px;margin:0"></p>
@@ -2235,9 +2225,10 @@ body.dark .qram-pts{color:#ffd23f}
       document.addEventListener("mousemove",mm);document.addEventListener("mouseup",mu);
     });
   }
-  var pkS={blk:null,kind:null,subj:null},pkR={blk:null,kind:null,subj:null};
+  var pkS={blk:null,kind:null,week:null,subj:null},pkR={blk:null,kind:null,week:null,subj:null};
+  var PK_W=["الأسبوع الأول","الأسبوع الثاني","باقي المواد","المحاضرات","السكاشن"];
   var SUBJ_ORDER=["Anatomy","Physiology","Histology","Pathology","Biochemistry","Microbiology","Parasitology","Pharmacology","Sections"];
-  function pkReset(pk){pk.blk=null;pk.kind=null;pk.subj=null;}
+  function pkReset(pk){pk.blk=null;pk.kind=null;pk.week=null;pk.subj=null;}
   function renderPicker(c){
     var el=$(c.id);el.innerHTML="";
     el.hidden=!c.open();
@@ -2251,9 +2242,9 @@ body.dark .qram-pts{color:#ffd23f}
       if(!count)b.disabled=true;else b.addEventListener("click",on);return b;
     }
     if(pk.blk){
-      var parts=[pk.blk];if(pk.kind)parts.push(pk.kind==="lec"?"محاضرات":"العملي");if(pk.subj!=null)parts.push(pk.subj);
+      var parts=[pk.blk];if(pk.kind)parts.push(pk.kind==="lec"?"محاضرات":"العملي");if(pk.week!=null)parts.push(pk.week);if(pk.subj!=null)parts.push(pk.subj);
       var cr=mk("div","pk-crumb");var bk=mk("button",null,"→ رجوع");bk.type="button";
-      bk.addEventListener("click",function(){if(pk.subj!=null)pk.subj=null;else if(pk.kind)pk.kind=null;else pk.blk=null;c.rerender();});
+      bk.addEventListener("click",function(){if(pk.subj!=null)pk.subj=null;else if(pk.week!=null)pk.week=null;else if(pk.kind)pk.kind=null;else pk.blk=null;c.rerender();});
       cr.appendChild(bk);cr.appendChild(mk("span","tr",parts.join(" › ")));el.appendChild(cr);
     }
     if(!pk.blk){
@@ -2268,15 +2259,24 @@ body.dark .qram-pts{color:#ffd23f}
       el.appendChild(g2);return;
     }
     var inKind=inBlk.filter(function(it){return (it.kind||"lec")===pk.kind});
+    if(pk.blk==="ERD"&&pk.week==null){
+      var wks=[],wcnt={};inKind.forEach(function(it){var w=it.week||"باقي المواد";if(!wcnt[w]){wcnt[w]=0;wks.push(w);}wcnt[w]++;});
+      wks.sort(function(a,b){var i=PK_W.indexOf(a),j=PK_W.indexOf(b);return (i<0?98:i)-(j<0?98:j)});
+      var gw=mk("div","pk-opts one");
+      if(!wks.length)gw.appendChild(mk("div","empty","مفيش حاجة متاحة هنا."));
+      wks.forEach(function(w){gw.appendChild(opt(w,wcnt[w],function(){pk.week=w;c.rerender();}));});
+      el.appendChild(gw);return;
+    }
     if(pk.blk==="ERD"&&pk.subj==null){
-      var subs=[],cnt={};inKind.forEach(function(it){var k=it.subject||"";if(!cnt[k]){cnt[k]=0;subs.push(k);}cnt[k]++;});
+      var inWk=inKind.filter(function(it){return (it.week||"باقي المواد")===pk.week});
+      var subs=[],cnt={};inWk.forEach(function(it){var k=it.subject||"";if(!cnt[k]){cnt[k]=0;subs.push(k);}cnt[k]++;});
       subs.sort(function(a,b){var i=SUBJ_ORDER.indexOf(a),j=SUBJ_ORDER.indexOf(b);return (i<0?99:i)-(j<0?99:j)});
       var g3=mk("div","pk-opts one");
       if(!subs.length)g3.appendChild(mk("div","empty","مفيش حاجة متاحة هنا."));
       subs.forEach(function(k){g3.appendChild(opt(k||"بدون مادة",cnt[k],function(){pk.subj=k;c.rerender();},k));});
       el.appendChild(g3);return;
     }
-    var list=inKind.filter(function(it){return pk.blk!=="ERD"||(it.subject||"")===pk.subj});
+    var list=inKind.filter(function(it){return pk.blk!=="ERD"||((it.week||"باقي المواد")===pk.week&&(it.subject||"")===pk.subj)});
     if(!list.length){el.appendChild(mk("div","empty","مفيش حاجة تانية متاحة هنا."));return;}
     list.forEach(function(it){
       var b=mk("button","pickrow");b.type="button";setSc(b,it.subject);
@@ -2417,7 +2417,6 @@ body.dark .qram-pts{color:#ffd23f}
   $("optStreak").addEventListener("change",function(){state.opts.streak=this.checked;state.opts.streakSet=true;save();renderStreak();});
   $("optHide").addEventListener("change",function(){state.opts.hideDone=this.checked;save();renderList();});
   document.addEventListener("visibilitychange",function(){if(!document.hidden){tick();}});
-  $("tipBtn").addEventListener("click",function(){var bx=$("tipBox"),op=bx.hidden;bx.hidden=!op;this.setAttribute("aria-expanded",op?"true":"false");});
   /* اقتراح اليوم: بترتيب جدول د عاصم، وبتركيباته (صعبة+متوسطة / صعبة+سهلتين / متوسطتين+سهلة) */
   var PLAN=[
     [1,["Anatomy|1","Anatomy|2","Anatomy|3","Physiology|1","Physiology|2","Physiology|3","Histology|1","Histology|2","Biochemistry|1","Biochemistry|2"]],
@@ -4227,12 +4226,12 @@ body.dark .qram-pts{color:#ffd23f}
   renderList();renderProgress();tick();setInterval(tick,1000);
 })();
 </script>
-<!--v202612102035-->
+<!--v202612122135-->
 
 
 <script>
 (function(){
-  var V="202612102035",NEWS="تم تصفير النقاط القديمة وبداية احتساب النقاط من 8 ديسمبر.";
+  var V="202612122135",NEWS="تم تصفير النقاط القديمة وبداية احتساب النقاط من 8 ديسمبر.";
   try{
     var seen=localStorage.getItem("app-version");localStorage.setItem("app-version",V);
     if(!seen||seen===V)return;
