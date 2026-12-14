@@ -932,6 +932,26 @@ body.dark .qram-pts{color:#ffd23f}
     <div class="pal" id="palL"></div>
 
   </details>
+  <details class="opts" id="gSyncBox" style="margin-top:16px">
+    <summary>المزامنة بحساب جوجل</summary>
+    <div id="gsBody" style="display:grid;gap:10px;padding-top:8px">
+      <p class="hint" id="gsInfo" style="margin:0;line-height:1.8"></p>
+      <div id="gsUser" hidden style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--bg)">
+        <img id="gsAv" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;display:none">
+        <div style="flex:1;min-width:0"><b id="gsName" style="display:block;font-size:.92rem"></b><small id="gsEmail" style="color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis"></small></div>
+      </div>
+      <div class="row" style="margin:0;gap:8px;flex-wrap:wrap">
+        <button class="p" id="gsBtn" type="button" hidden>تسجيل الدخول بحساب جوجل</button>
+        <button id="gsNow" type="button" hidden>مزامنة الآن</button>
+        <button id="gsOut" type="button" hidden>تسجيل الخروج</button>
+      </div>
+      <div id="gsSetup" hidden style="display:grid;gap:8px">
+        <input id="gsCid" class="qin" dir="ltr" placeholder="الصق Google OAuth Client ID هنا" aria-label="Google Client ID">
+        <div class="row" style="margin:0"><button class="p" id="gsSaveCid" type="button">حفظ وتفعيل</button></div>
+      </div>
+      <p class="hint" id="gsMsg" aria-live="polite" style="margin:0"></p>
+    </div>
+  </details>
   <details class="opts" id="bkBox" style="margin-top:16px">
     <summary>نسخة احتياطية للتقدم</summary>
     <p class="hint" style="margin:8px 0">انسخ كود التقدم واحتفظ بيه (مثلاً في رسايل تليجرام لنفسك). في أي نسخة جديدة أو على أي موبايل الصق الكود واضغط «استرجاع»، وعلاماتك ترجع.</p>
@@ -1195,7 +1215,7 @@ body.dark .qram-pts{color:#ffd23f}
 (function(){
   var KEY="lectures-tracker-v2";
   var BATCHES=[
-  {id:"erd_v4_w1",week:"الأسبوع الأول",groups:[
+  {id:"erd_v5_w1",week:"الأسبوع الأول",groups:[
     ["Anatomy",[
       "Lec(1): Anatomy of Endocrine Glands, Hypothalamus & Pituitary gland",
       "Lec(2): Anatomy of Thyroid and parathyroid glands"
@@ -1213,7 +1233,7 @@ body.dark .qram-pts{color:#ffd23f}
       "Lec(2): Insulin and Glucagon"
     ]]
   ]},
-  {id:"erd_v4_w2",week:"الأسبوع الثاني",groups:[
+  {id:"erd_v5_w2",week:"الأسبوع الثاني",groups:[
     ["Anatomy",[
       "Lec(3): Anatomy of Suprarenal Glands & Pancreas"
     ]],
@@ -1231,10 +1251,30 @@ body.dark .qram-pts{color:#ffd23f}
       "Lec(2): Pathology of thyroid & parathyroid glands I"
     ]]
   ]},
-  {id:"erd_v4_rest",week:"باقي المواد",groups:[
+  {id:"erd_v5_w3",week:"الأسبوع الثالث",groups:[
     ["Anatomy",[
       "Lec(4): Anatomy of male reproductive system",
-      "Lec(5): Anatomy of Female reproductive system",
+      "Lec(5): Anatomy of Female reproductive system"
+    ]],
+    ["Physiology",[
+      "Lec(7): Endocrine Pancreas",
+      "Lec(8): The Male reproductive physiology"
+    ]],
+    ["Biochemistry",[
+      "Lec(3): Biochemistry of male & female reproduction"
+    ]],
+    ["Pathology",[
+      "Lec(3): Pathology of thyroid & parathyroid glands II",
+      "Lec(4): Adrenal Gland Tumours"
+    ]],
+    ["Pharmacology",[
+      "Lec(1): Hypothalamic and Anterior Pituitary Hormones",
+      "Lec(2): Thyroid Gland - 1",
+      "Lec(3): Thyroid Gland - 2"
+    ]]
+  ]},
+  {id:"erd_v5_rest",week:"باقي المواد",groups:[
+    ["Anatomy",[
       "Lec(6): Genital System development",
       "Lec(7): Development of male reproductive system",
       "Lec(8): Embryology of Female genital system",
@@ -1245,14 +1285,9 @@ body.dark .qram-pts{color:#ffd23f}
       "Lec(4): Histology of Female genital system"
     ]],
     ["Physiology",[
-      "Lec(7): Endocrine Pancreas",
-      "Lec(8): The Male reproductive physiology",
       "Lec(9): The Female Reproductive System and Ovarian cycle",
       "Lec(10): Menstrual Cycle, Ovarian hormones, Physiology Of Puberty And Menopause",
       "Lec(11): Physiology Of Pregnancy, Labour And Lactation"
-    ]],
-    ["Biochemistry",[
-      "Lec(3): Biochemistry of male & female reproduction"
     ]],
     ["Microbiology",[
       "Lec(1): Immunological base of endocrine diseases",
@@ -1267,8 +1302,6 @@ body.dark .qram-pts{color:#ffd23f}
       "Lec(2): Sexually transmitted parasites"
     ]],
     ["Pathology",[
-      "Lec(3): Pathology of thyroid & parathyroid glands II",
-      "Lec(4): Adrenal Gland Tumours",
       "Lec(5): Diseases of the prostate",
       "Lec(6): Diseases of the Testis",
       "Lec(7): Inflammatory lesions of female genital tract , tumours of vulva, vagina, cervix",
@@ -1279,9 +1312,6 @@ body.dark .qram-pts{color:#ffd23f}
       "Lec(12): Carcinoma Of The Breast"
     ]],
     ["Pharmacology",[
-      "Lec(1): Hypothalamic and Anterior Pituitary Hormones",
-      "Lec(2): Thyroid Gland - 1",
-      "Lec(3): Thyroid Gland - 2",
       "Lec(4): Corticosteroids",
       "Lec(5): Diabetes Mellitus",
       "Lec(6): Androgens",
@@ -1292,7 +1322,7 @@ body.dark .qram-pts{color:#ffd23f}
   var state={items:[],date:"",seeded:[]};
   try{var sv=localStorage.getItem(KEY);if(sv){var p=JSON.parse(sv);if(p&&Array.isArray(p.items)){state=p;if(!Array.isArray(state.seeded))state.seeded=[];}else if(p&&p.v>=3){state._down=p;}}}catch(e){}
   function uid(){return "i"+Math.random().toString(36).slice(2,9)}
-  if(state.seeded.indexOf("erd_v4")<0){
+  if(state.seeded.indexOf("erd_v5")<0){
     var prevErd={};
     state.items.forEach(function(it){
       if((it.blk||"ERD")==="ERD"&&(it.done||it.rev||it.rc)){
@@ -1330,7 +1360,7 @@ body.dark .qram-pts{color:#ffd23f}
     });
     delete state._prevErd;
   }
-  if(state.seeded.indexOf("erd_v4")<0)state.seeded.push("erd_v4");
+  if(state.seeded.indexOf("erd_v5")<0)state.seeded.push("erd_v5");
   if(!state.opts||typeof state.opts!=="object")state.opts={streak:true,hideDone:false,streakSet:true};
   if(!state.opts.streakSet){state.opts.streak=true;state.opts.streakSet=true;}
   state.items.forEach(function(it){if(!it.id)it.id=uid();if(!it.blk){it.blk="ERD";it.kind="lec";}});
@@ -1502,7 +1532,7 @@ body.dark .qram-pts{color:#ffd23f}
       var g=seen[w],sj=it.subject||"";if(!g.idx[sj]){g.idx[sj]={name:sj,list:[]};g.subs.push(g.idx[sj]);}
       g.idx[sj].list.push(i);
     });
-    var WORD=["الأسبوع الأول","الأسبوع الثاني","باقي المواد","المحاضرات","السكاشن"];
+    var WORD=["الأسبوع الأول","الأسبوع الثاني","الأسبوع الثالث","باقي المواد","المحاضرات","السكاشن"];
     weeks.sort(function(a,b){var i=WORD.indexOf(a.name),j=WORD.indexOf(b.name);return (i<0?98:i)-(j<0?98:j)});
     var ORDER=["Anatomy","Histology","Physiology","Biochemistry","Microbiology","Parasitology","Pathology","Pharmacology","Sections"];
     weeks.forEach(function(g){g.subs.sort(function(a,b){var i=ORDER.indexOf(a.name),j=ORDER.indexOf(b.name);return (i<0?99:i)-(j<0?99:j)});});
@@ -2226,7 +2256,7 @@ body.dark .qram-pts{color:#ffd23f}
     });
   }
   var pkS={blk:null,kind:null,week:null,subj:null},pkR={blk:null,kind:null,week:null,subj:null};
-  var PK_W=["الأسبوع الأول","الأسبوع الثاني","باقي المواد","المحاضرات","السكاشن"];
+  var PK_W=["الأسبوع الأول","الأسبوع الثاني","الأسبوع الثالث","باقي المواد","المحاضرات","السكاشن"];
   var SUBJ_ORDER=["Anatomy","Physiology","Histology","Pathology","Biochemistry","Microbiology","Parasitology","Pharmacology","Sections"];
   function pkReset(pk){pk.blk=null;pk.kind=null;pk.week=null;pk.subj=null;}
   function renderPicker(c){
@@ -4223,15 +4253,128 @@ body.dark .qram-pts{color:#ffd23f}
     });
     $("flBack").addEventListener("click",goHome);
   })();
+
+  /* المزامنة مع حساب جوجل (Google Drive appDataFolder) */
+  (function(){
+    var GOOGLE_CLIENT_ID="964928538300-mec6ejjrt70si1tbpjr2i9r9fs9p9e99.apps.googleusercontent.com";
+    var GS_FILE="munjiz-sync.json",GS_TK="munjiz-gtok",GS_U="munjiz-gu",GS_CID="munjiz-gclient";
+    var gTok=null,gExp=0,gUser=null,gBusy=false,gSaveT=null,gClient=null;
+    try{
+      var st=JSON.parse(localStorage.getItem(GS_TK)||"null");
+      if(st&&st.t&&st.exp>Date.now()+60000){gTok=st.t;gExp=st.exp;}
+      gUser=JSON.parse(localStorage.getItem(GS_U)||"null");
+    }catch(e){}
+    function cid(){return GOOGLE_CLIENT_ID||(function(){try{return (localStorage.getItem(GS_CID)||"").trim();}catch(e){return "";}})();}
+    function gsUi(){
+      var id=cid(),signed=!!(gTok&&gExp>Date.now());
+      $("gsSetup").hidden=!!id;
+      $("gsBtn").hidden=!id||signed;
+      $("gsNow").hidden=!id||!signed;
+      $("gsOut").hidden=!id||!signed;
+      var ub=$("gsUser");
+      if(signed&&gUser){
+        ub.hidden=false;$("gsName").textContent=gUser.name||"حساب جوجل";$("gsEmail").textContent=gUser.email||"";
+        if(gUser.picture){$("gsAv").src=gUser.picture;$("gsAv").style.display="block";}else{$("gsAv").style.display="none";}
+      }else{ub.hidden=true;}
+      $("gsInfo").textContent=!id
+        ?"عشان تسجيل الدخول بجوجل يشتغل على رابط موقعك، اعمل Web OAuth Client ID من console.cloud.google.com (Google Drive API + scope: drive.appdata) وحط رابط موقعك في Authorized JavaScript origins، وبعدين الصقه هنا أو ابعتهولي أثبتهولك للكل:"
+        :(signed?"حسابك مربوط. أي محاضرة أو عبادة بتتعلّم عليها بتتزامن تلقائياً وتظهر على كل أجهزتك.":"سجّل بحساب جوجل عشان تحفظ تقدمك ومذاكرتك وتفتحهم من أي موبايل أو جهاز تاني.");
+    }
+    function loadGsi(){
+      return new Promise(function(res,rej){
+        if(window.google&&google.accounts&&google.accounts.oauth2){res();return;}
+        var s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;
+        s.onload=function(){res();};s.onerror=function(){rej(new Error("gsi"));};document.head.appendChild(s);
+      });
+    }
+    async function gFetch(url,opt){
+      opt=opt||{};opt.headers=Object.assign({},opt.headers||{},{Authorization:"Bearer "+gTok});
+      var r=await fetch(url,opt);
+      if(r.status===401){gTok=null;gExp=0;try{localStorage.removeItem(GS_TK);}catch(e){}gsUi();throw new Error("auth");}
+      return r;
+    }
+    async function fetchUser(){
+      try{var r=await gFetch("https://www.googleapis.com/oauth2/v3/userinfo");if(r.ok){gUser=await r.json();try{localStorage.setItem(GS_U,JSON.stringify(gUser));}catch(e){}gsUi();}}catch(e){}
+    }
+    async function syncNow(quiet){
+      if(!gTok||gExp<=Date.now()||gBusy)return;
+      gBusy=true;if(!quiet)$("gsMsg").textContent="جاري المزامنة...";
+      try{
+        var q=encodeURIComponent("name='"+GS_FILE+"' and trashed=false");
+        var lr=await gFetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,modifiedTime)&q="+q);
+        var lj=await lr.json(),fid=(lj.files&&lj.files[0]&&lj.files[0].id)||null,rem=null;
+        if(fid){
+          var fr=await gFetch("https://www.googleapis.com/drive/v3/files/"+fid+"?alt=media");
+          if(fr.ok)try{rem=await fr.json();}catch(e){}
+        }
+        if(rem&&typeof rem==="object"){
+          if(rem.marks&&window.LT.apply)window.LT.apply(rem.marks);
+          if(rem.extras&&window.LT.mergeExtras&&window.LT.applyExtras){
+            var m=window.LT.mergeExtras(window.LT.extras(),rem.extras);
+            window.LT.applyExtras(m,Math.max(window.LT.xt(),rem.xt||0));
+          }
+        }
+        var payload=JSON.stringify({v:1,xt:Date.now(),marks:window.LT.marks(),extras:window.LT.extras()});
+        var meta=JSON.stringify({name:GS_FILE,parents:fid?undefined:["appDataFolder"]});
+        var bd="-------munjizsync"+Math.random().toString(36).slice(2);
+        var body="--"+bd+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+meta+"\r\n--"+bd+"\r\nContent-Type: application/json\r\n\r\n"+payload+"\r\n--"+bd+"--";
+        var upUrl=fid?("https://www.googleapis.com/upload/drive/v3/files/"+fid+"?uploadType=multipart"):"https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
+        var ur=await gFetch(upUrl,{method:fid?"PATCH":"POST",headers:{"Content-Type":"multipart/related; boundary="+bd},body:body});
+        if(!ur.ok)throw new Error("up");
+        var t=new Date().toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});
+        $("gsMsg").textContent="تمت المزامنة ✓ ("+t+")";
+      }catch(e){if(!quiet)$("gsMsg").textContent="تعذر الاتصال بالمزامنة، جرّب تاني.";}
+      finally{gBusy=false;}
+    }
+    $("gsBtn").addEventListener("click",async function(){
+      var id=cid();if(!id)return;
+      $("gsMsg").textContent="جاري فتح تسجيل الدخول...";
+      try{
+        await loadGsi();
+        if(!gClient){
+          gClient=google.accounts.oauth2.initTokenClient({
+            client_id:id,
+            scope:"https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email",
+            callback:function(resp){
+              if(resp&&resp.access_token){
+                gTok=resp.access_token;gExp=Date.now()+((Number(resp.expires_in)||3500)*1000);
+                try{localStorage.setItem(GS_TK,JSON.stringify({t:gTok,exp:gExp}));}catch(e){}
+                gsUi();fetchUser();syncNow(false);
+              }else{$("gsMsg").textContent="ما تمش تسجيل الدخول.";}
+            }
+          });
+        }
+        gClient.requestAccessToken({prompt:gUser?"":"consent"});
+      }catch(e){$("gsMsg").textContent="تعذر تحميل تسجيل الدخول بجوجل (اتأكد من الإنترنت).";}
+    });
+    $("gsNow").addEventListener("click",function(){syncNow(false);});
+    $("gsOut").addEventListener("click",function(){
+      if(gTok&&window.google&&google.accounts&&google.accounts.oauth2)try{google.accounts.oauth2.revoke(gTok);}catch(e){}
+      gTok=null;gExp=0;gUser=null;
+      try{localStorage.removeItem(GS_TK);localStorage.removeItem(GS_U);}catch(e){}
+      $("gsMsg").textContent="تم تسجيل الخروج.";gsUi();
+    });
+    $("gsSaveCid").addEventListener("click",function(){
+      var v=$("gsCid").value.trim();if(!v){$("gsMsg").textContent="الصق الـ Client ID الأول.";return;}
+      try{localStorage.setItem(GS_CID,v);}catch(e){}
+      gClient=null;$("gsMsg").textContent="تم الحفظ ✓ تقدر تسجّل الدخول دلوقتي.";gsUi();
+    });
+    window.LT.onSave=function(){
+      if(!gTok||gExp<=Date.now())return;
+      clearTimeout(gSaveT);gSaveT=setTimeout(function(){syncNow(true);},2500);
+    };
+    gsUi();
+    if(gTok&&gExp>Date.now()){fetchUser();syncNow(true);}
+  })();
   renderList();renderProgress();tick();setInterval(tick,1000);
 })();
 </script>
-<!--v202612122135-->
+<!--v202612142300-->
 
 
 <script>
 (function(){
-  var V="202612122135",NEWS="تم تصفير النقاط القديمة وبداية احتساب النقاط من 8 ديسمبر.";
+  var V="202612142300",NEWS="تم تصفير النقاط القديمة وبداية احتساب النقاط من 8 ديسمبر.";
   try{
     var seen=localStorage.getItem("app-version");localStorage.setItem("app-version",V);
     if(!seen||seen===V)return;
