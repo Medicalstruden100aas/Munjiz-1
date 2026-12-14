@@ -820,6 +820,8 @@ body.dark .qram-pts{color:#ffd23f}
 .plchip.dn{opacity:.65;text-decoration:line-through}
 .plchip span{flex:1;word-break:break-word}
 .plchip button{border:0;background:none;color:var(--mute);cursor:pointer;padding:2px 4px;font-size:.9rem;line-height:1}
+#hamdToast{position:fixed;left:50%;bottom:88px;transform:translate(-50%,16px);z-index:260;padding:10px 20px;border-radius:999px;background:rgba(15,23,42,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font-size:.96rem;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.16);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;white-space:nowrap;max-width:90vw;text-align:center}
+#hamdToast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -2162,7 +2164,7 @@ body.dark .qram-pts{color:#ffd23f}
   })();
   var picking=false;
   function difChip(it){return null;}
-  function setDone(it,v){it.done=v;it.t=Date.now();if(v)it.doneOn=dayKey();else delete it.doneOn;if(v)chkAll(it);}
+  function setDone(it,v){var was=!!it.done;it.done=v;it.t=Date.now();if(v)it.doneOn=dayKey();else delete it.doneOn;if(v){chkAll(it);if(!was&&window.hamdToast)window.hamdToast();}}
   function mkRow(it,checked,onChange){
     var row=document.createElement("div");row.className="item";
     var lab=document.createElement("label");
@@ -2718,6 +2720,14 @@ body.dark .qram-pts{color:#ffd23f}
   /* واجهة للمزامنة (بتستخدمها نسخة التطبيق لما الربط بجوجل يتفعّل) */
   function nzs(t){return String(t||"").replace(/^Lec\([^)]*\):\s*/i,"").toLowerCase().replace(/\s+/g," ").trim();}
   function lkey(it){return (it.subject||"")+"|"+nzs(it.name);}
+  var _toastT=null;
+  window.showToast=function(msg,ms){
+    var el=document.getElementById("hamdToast");
+    if(!el){el=document.createElement("div");el.id="hamdToast";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el);}
+    el.textContent=msg;el.classList.add("on");
+    clearTimeout(_toastT);_toastT=setTimeout(function(){el.classList.remove("on");},ms||3200);
+  };
+  window.hamdToast=function(){window.showToast("الحمدلله رب العالمين",3200);};
   window.LT={
     onSave:null,quiet:false,
     marks:function(){var m={};state.items.forEach(function(it){if(it.done||it.rev||it.t){m[lkey(it)]={d:it.done?1:0,r:it.rev?1:0,o:it.doneOn||"",t:it.t||0};}});return m;},
@@ -2784,12 +2794,13 @@ body.dark .qram-pts{color:#ffd23f}
   });
   /* المحاضرة اللي اتذاكرت تتشال من «هذاكر النهاردة» وتتضاف في «هراجع النهاردة» */
   function setRev(it,on){
-    if(on){it.rev=true;if(!it.rc)it.rc=1;}else{it.rev=false;it.rc=0;delete state.revDay[it.id];}
+    var was=!!it.rev;
+    if(on){it.rev=true;if(!it.rc)it.rc=1;if(!was&&window.hamdToast)window.hamdToast();}else{it.rev=false;it.rc=0;delete state.revDay[it.id];}
     it.t=Date.now();
   }
   function tickRevToday(it,v){
     var td=dayKey();
-    if(v){if(state.revDay[it.id]!==td){state.revDay[it.id]=td;it.rc=(it.rc||0)+1;}it.rev=true;}
+    if(v){var wasT=state.revDay[it.id]===td;if(!wasT){state.revDay[it.id]=td;it.rc=(it.rc||0)+1;if(window.hamdToast)window.hamdToast();}it.rev=true;}
     else{if(state.revDay[it.id]===td){delete state.revDay[it.id];it.rc=Math.max(0,(it.rc||0)-1);}it.rev=it.rc>0;}
     it.t=Date.now();
   }
@@ -2821,7 +2832,7 @@ body.dark .qram-pts{color:#ffd23f}
     var rc=it.rc||0;
     var plus=document.createElement("button");plus.type="button";plus.className="rcbtn"+(rc?" on":"");plus.textContent=rc?rc:"+";
     plus.setAttribute("aria-label",(rc?"راجعتها "+rc+" مرة. ":"")+"زوّد مراجعة — "+it.name);
-    plus.addEventListener("click",function(){it.rc=(it.rc||0)+1;it.rev=true;it.t=Date.now();save();renderReview();renderExams();renderProgress();});
+    plus.addEventListener("click",function(){it.rc=(it.rc||0)+1;it.rev=true;it.t=Date.now();if(window.hamdToast)window.hamdToast();save();renderReview();renderExams();renderProgress();});
     var minus=document.createElement("button");minus.type="button";minus.className="rminus"+(rc?" show":"");minus.textContent="−";
     minus.setAttribute("aria-label","نقّص مراجعة — "+it.name);
     minus.addEventListener("click",function(){var n=Math.max(0,(it.rc||0)-1);if(n){it.rc=n;it.t=Date.now();}else setRev(it,false);save();renderReview();renderExams();renderProgress();});
@@ -3173,7 +3184,7 @@ body.dark .qram-pts{color:#ffd23f}
         qTick(b,dn,false,function(){
           if(!it.log)it.log={};var was=!!it.log[c.k];if(was)delete it.log[c.k];else it.log[c.k]=1;
           qSlog(c.k);qsave();
-          var now=qItemsOn(c);if(!was&&now.length&&now.every(function(x){return qDone(x,c.k);}))qConfetti();
+          var now=qItemsOn(c);if(!was){if(window.hamdToast)window.hamdToast();if(now.length&&now.every(function(x){return qDone(x,c.k);}))qConfetti();}
           rSched();updQBtn();
         });
         r.appendChild(b);
@@ -3200,7 +3211,7 @@ body.dark .qram-pts{color:#ffd23f}
     if(!q.wird.length)box.appendChild(qEl("div","empty","مفيش ورد. اكتب ورد اليوم وأضفه."));
     q.wird.forEach(function(w){
       var r=qEl("div","qrow"+(w.done?" dn":"")),b=qEl("button");
-      qTick(b,w.done,false,function(){w.done=!w.done;w.day=w.done?dayKey():"";qWirdSync();qsave();rWird();rSched();updQBtn();});
+      qTick(b,w.done,false,function(){w.done=!w.done;w.day=w.done?dayKey():"";if(w.done&&window.hamdToast)window.hamdToast();qWirdSync();qsave();rWird();rSched();updQBtn();});
       r.appendChild(b);r.appendChild(qEl("div","qt",w.t));
       var p=qEl("button","qx qpin","📌");p.type="button";p.setAttribute("aria-pressed",w.pin?"true":"false");p.setAttribute("aria-label",w.pin?"إلغاء التثبيت":"تثبيت كل يوم");
       p.addEventListener("click",function(){w.pin=!w.pin;qsave();rWird();});r.appendChild(p);
@@ -3307,7 +3318,7 @@ body.dark .qram-pts{color:#ffd23f}
       r.appendChild(qEl("div","qt",QN[c.wd]+" "+c.d.getDate()+"/"+(c.d.getMonth()+1)+(c.today?" · النهاردة":"")));
       [["m","الصباح"],["e","المساء"]].forEach(function(p){
         var g=qEl("div","adg"),b=qEl("button");g.appendChild(qEl("span",null,p[1]));
-        qTick(b,!!a[p[0]],c.fut,function(){var o=q.adh[c.k]||(q.adh[c.k]={});o[p[0]]=o[p[0]]?0:1;qsave();rAdh();updQBtn();});
+        qTick(b,!!a[p[0]],c.fut,function(){var o=q.adh[c.k]||(q.adh[c.k]={});o[p[0]]=o[p[0]]?0:1;if(o[p[0]]&&window.hamdToast)window.hamdToast();qsave();rAdh();updQBtn();});
         g.appendChild(b);r.appendChild(g);
       });
       box.appendChild(r);
@@ -3347,7 +3358,7 @@ body.dark .qram-pts{color:#ffd23f}
       var bt=document.createElement("button");
       qTick(bt,on,false,function(){
         if(q.ramDone[l.id])delete q.ramDone[l.id];
-        else{q.ramDone[l.id]=dayKey();qConfetti();}
+        else{q.ramDone[l.id]=dayKey();qConfetti();if(window.hamdToast)window.hamdToast();}
         qsave();rRamCourse();if(typeof lbPush==="function"&&lbS().on)lbPush(true);
       });
       row.appendChild(ic);row.appendChild(tx);row.appendChild(pts);row.appendChild(bt);
@@ -3514,7 +3525,7 @@ body.dark .qram-pts{color:#ffd23f}
     Object.keys(state.revDay||{}).forEach(function(id){var k=lkOf(id);if(k)rd[k]=state.revDay[id];});
     Object.keys(state.carried||{}).forEach(function(id){var k=lkOf(id);if(k)ca[k]=1;});
     state.items.forEach(function(it){if(it.rc>0)rc[lkey(it)]=it.rc;});
-    return {quran:state.quran,diary:state.diary,lb:state.lb,badges:state.badges||{},td:m(state.today),rv:m(state.review),rd:rd,ca:ca,rc:rc};
+    return {quran:state.quran,diary:state.diary,lb:state.lb,me:state.me,badges:state.badges||{},td:m(state.today),rv:m(state.review),rd:rd,ca:ca,rc:rc};
   };
   window.LT.applyExtras=function(x,xt){
     if(!x||typeof x!=="object")return;window.LT.applying=true;
@@ -3523,6 +3534,7 @@ body.dark .qram-pts{color:#ffd23f}
         ["wird","sched"].forEach(function(k){if(!Array.isArray(q[k]))q[k]=[];});["mush","wlog","slog","adh","ramDone"].forEach(function(k){if(!q[k]||typeof q[k]!=="object")q[k]={};});delete q.items;}
       if(x.diary&&typeof x.diary==="object")state.diary=x.diary;
       if(x.lb&&typeof x.lb==="object")state.lb=x.lb;
+      if(x.me&&typeof x.me==="object"&&x.me.u){state.me=x.me;try{updGreet();var ug=document.getElementById("unGate");if(ug)ug.remove();}catch(e){}}
       if(x.badges&&typeof x.badges==="object")state.badges=x.badges;
       var byK={};state.items.forEach(function(it){byK[lkey(it)]=it;});
       var ids=function(a){return (a||[]).map(function(k){return byK[k]&&byK[k].id;}).filter(Boolean);};
@@ -3534,9 +3546,9 @@ body.dark .qram-pts{color:#ffd23f}
       window.LT.quiet=true;save();window.LT.quiet=false;
     }finally{window.LT.applying=false;}
     try{renderList();renderProgress();updQBtn();updPg();updDiaryBtn();}catch(e){}
-    try{if(curView==="quran")renderQuran();else if(curView==="lb")renderLb();else if(curView==="diary")renderDiary();}catch(e){}
+    try{if(curView==="quran")renderQuran();else if(curView==="lb")renderLb();else if(curView==="diary")renderDiary();else if(curView==="ch")renderCh();}catch(e){}
   };
-  window.LT.mergeExtras=function(a,b){
+  window.LT.mergeExtras=function(a,b,preferRemoteId){
     a=JSON.parse(JSON.stringify(a||{}));b=JSON.parse(JSON.stringify(b||{}));
     function uni(x,y,key){var o={},ord=[];(x||[]).concat(y||[]).forEach(function(i){var k=i[key];if(!(k in o)){o[k]=i;ord.push(k);}else if(i.log&&o[k].log){Object.keys(i.log).forEach(function(d){o[k].log[d]=1;});}});return ord.map(function(k){return o[k];});}
     function un(x,y){var o={};(x||[]).concat(y||[]).forEach(function(k){o[k]=1;});return Object.keys(o);}
@@ -3547,7 +3559,10 @@ body.dark .qram-pts{color:#ffd23f}
     q.adh=q.adh||{};Object.keys(qb.adh||{}).forEach(function(d){var x=q.adh[d]||(q.adh[d]={}),y=qb.adh[d]||{};if(y.m)x.m=1;if(y.e)x.e=1;});q.ramDone=Object.assign({},qb.ramDone||{},q.ramDone||{});
     a.quran=q;
     var dy=a.diary||{};Object.keys(b.diary||{}).forEach(function(d){var y=String(b.diary[d]||"");if(!dy[d]||String(dy[d]).length<y.length)dy[d]=y;});a.diary=dy;
-    if(b.lb&&b.lb.asked&&!(a.lb&&a.lb.asked))a.lb=b.lb;
+    function mergeLed(la,lb){var out=Object.assign({},la||{});Object.keys(lb||{}).forEach(function(d){var x=out[d],y=lb[d];if(!x)out[d]=y;else out[d]={s:Math.max(x.s||0,y.s||0),r:Math.max(x.r||0,y.r||0)};});return out;}
+    if((preferRemoteId&&b.lb&&b.lb.id)||(b.lb&&b.lb.asked&&!(a.lb&&a.lb.asked))){var mLed=mergeLed(a.lb&&a.lb.led,b.lb.led);a.lb=JSON.parse(JSON.stringify(b.lb));a.lb.led=mLed;}
+    else if(b.lb&&b.lb.led){if(!a.lb)a.lb={};a.lb.led=mergeLed(a.lb.led,b.lb.led);}
+    if((preferRemoteId&&b.me&&b.me.u)||(b.me&&b.me.u&&!(a.me&&a.me.u)))a.me=JSON.parse(JSON.stringify(b.me));
     a.badges=Object.assign({},b.badges||{},a.badges||{});
     a.td=un(a.td,b.td);a.rv=un(a.rv,b.rv);a.ca=Object.assign({},b.ca||{},a.ca||{});
     a.rd=a.rd||{};Object.keys(b.rd||{}).forEach(function(k){if(!a.rd[k]||b.rd[k]>a.rd[k])a.rd[k]=b.rd[k];});
@@ -3807,10 +3822,21 @@ body.dark .qram-pts{color:#ffd23f}
     var g=document.createElement("div");g.id="unGate";
     g.style.cssText="position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:24px;text-align:center;background:radial-gradient(120% 90% at 50% 0%,#33475e 0%,#1b2736 60%,#121a25 100%);color:#fff;overflow:auto";
     var bs="border:0;border-radius:14px;padding:14px 22px;font:inherit;width:100%;cursor:pointer;";
-    g.innerHTML='<div style="max-width:340px;width:100%;display:grid;gap:14px;justify-items:center"><div style="font-size:1.6rem;font-weight:700">اختار اسم المستخدم</div><p style="margin:0;color:rgba(255,255,255,.78);line-height:1.9;font-size:.95rem">ده الاسم اللي أصحابك هيدوّروا بيه عليك في التحدي، وهيظهر في التحية فوق. مش بيظهر في قايمة المتصدرين (هناك بتشارك باسم وهمي منفصل). مفيش إيميل ولا أي بيانات شخصية.</p><input id="unIn" dir="auto" maxlength="20" autocomplete="off" placeholder="مثلاً: ahmed_95" aria-label="اسم المستخدم" style="width:100%;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:1.05rem;text-align:center"><button id="unOk" type="button" style="'+bs+'background:#fff;color:#1b2736;font-size:1.05rem;font-weight:700">تأكيد</button><p id="unMsg" aria-live="polite" style="margin:0;min-height:1.4em;color:#ffd28a;line-height:1.7"></p></div>';
+    g.innerHTML='<div style="max-width:340px;width:100%;display:grid;gap:14px;justify-items:center"><div style="font-size:1.6rem;font-weight:700">اختار اسم المستخدم</div><p style="margin:0;color:rgba(255,255,255,.78);line-height:1.9;font-size:.95rem">ده الاسم اللي أصحابك هيدوّروا بيه عليك في التحدي، وهيظهر في التحية فوق. مش بيظهر في قايمة المتصدرين (هناك بتشارك باسم وهمي منفصل). مفيش إيميل ولا أي بيانات شخصية.</p><input id="unIn" dir="auto" maxlength="20" autocomplete="off" placeholder="مثلاً: ahmed_95" aria-label="اسم المستخدم" style="width:100%;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:1.05rem;text-align:center"><button id="unOk" type="button" style="'+bs+'background:#fff;color:#1b2736;font-size:1.05rem;font-weight:700">تأكيد</button><p id="unMsg" aria-live="polite" style="margin:0;min-height:1.4em;color:#ffd28a;line-height:1.7"></p><div id="unGsiBox" style="width:100%;display:grid;gap:8px;margin-top:2px"><div style="font-size:.82rem;color:rgba(255,255,255,.55)">— أو لو عندك حساب قبل كدا —</div><button id="unGsi" type="button" style="'+bs+'background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);font-weight:700">تسجيل الدخول بحساب جوجل</button></div></div>';
     document.body.appendChild(g);
     var inp=g.querySelector("#unIn"),msg=g.querySelector("#unMsg"),btn=g.querySelector("#unOk");
     if(meS().u)inp.value=meS().u;
+    var gsiBtn=g.querySelector("#unGsi"),gsiBox=g.querySelector("#unGsiBox");
+    
+    if(gsiBtn)gsiBtn.onclick=function(){
+      if(!window.gsSignIn)return;
+      gsiBtn.disabled=true;msg.textContent="جاري فتح تسجيل الدخول بحساب جوجل...";
+      window.gsSignIn(function(ok,hasBackup){
+        gsiBtn.disabled=false;
+        if(!ok){msg.textContent="ما تمش تسجيل الدخول، جرّب تاني.";return;}
+        if(!hasBackup&&!meS().u){msg.textContent="تم ربط حساب جوجل ✓ اختار اسم المستخدم دلوقتي لأول مرة.";if(gsiBox)gsiBox.style.display="none";}
+      });
+    };
     function done(ok,u){var me=meS();me.u=u;me.ok=ok;qsave();updGreet();g.remove();if(curView==="ch")renderCh();}
     btn.onclick=function(){
       var u=inp.value.trim();
@@ -4296,7 +4322,7 @@ body.dark .qram-pts{color:#ffd23f}
     async function fetchUser(){
       try{var r=await gFetch("https://www.googleapis.com/oauth2/v3/userinfo");if(r.ok){gUser=await r.json();try{localStorage.setItem(GS_U,JSON.stringify(gUser));}catch(e){}gsUi();}}catch(e){}
     }
-    async function syncNow(quiet){
+    async function syncNow(quiet,preferRemoteId){
       if(!gTok||gExp<=Date.now()||gBusy)return;
       gBusy=true;if(!quiet)$("gsMsg").textContent="جاري المزامنة...";
       try{
@@ -4310,7 +4336,7 @@ body.dark .qram-pts{color:#ffd23f}
         if(rem&&typeof rem==="object"){
           if(rem.marks&&window.LT.apply)window.LT.apply(rem.marks);
           if(rem.extras&&window.LT.mergeExtras&&window.LT.applyExtras){
-            var m=window.LT.mergeExtras(window.LT.extras(),rem.extras);
+            var m=window.LT.mergeExtras(window.LT.extras(),rem.extras,preferRemoteId);
             window.LT.applyExtras(m,Math.max(window.LT.xt(),rem.xt||0));
           }
         }
@@ -4323,11 +4349,14 @@ body.dark .qram-pts{color:#ffd23f}
         if(!ur.ok)throw new Error("up");
         var t=new Date().toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});
         $("gsMsg").textContent="تمت المزامنة ✓ ("+t+")";
+        return !!(rem&&(rem.marks||rem.extras));
       }catch(e){if(!quiet)$("gsMsg").textContent="تعذر الاتصال بالمزامنة، جرّب تاني.";}
       finally{gBusy=false;}
     }
-    $("gsBtn").addEventListener("click",async function(){
-      var id=cid();if(!id)return;
+    var gsPendingCb=null;
+    window.gsSignIn=async function(cb){
+      var id=cid();if(!id){if(cb)cb(false,false);return;}
+      gsPendingCb=cb||null;
       $("gsMsg").textContent="جاري فتح تسجيل الدخول...";
       try{
         await loadGsi();
@@ -4335,18 +4364,57 @@ body.dark .qram-pts{color:#ffd23f}
           gClient=google.accounts.oauth2.initTokenClient({
             client_id:id,
             scope:"https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email",
-            callback:function(resp){
+            callback:async function(resp){
               if(resp&&resp.access_token){
+                var firstLink=!gUser;
                 gTok=resp.access_token;gExp=Date.now()+((Number(resp.expires_in)||3500)*1000);
                 try{localStorage.setItem(GS_TK,JSON.stringify({t:gTok,exp:gExp}));}catch(e){}
-                gsUi();fetchUser();syncNow(false);
-              }else{$("gsMsg").textContent="ما تمش تسجيل الدخول.";}
+                gsUi();fetchUser();
+                var hasRem=await syncNow(false,firstLink);
+                if(firstLink)showSyncOkModal();
+                if(gsPendingCb){var fn=gsPendingCb;gsPendingCb=null;fn(true,!!hasRem);}
+              }else{
+                $("gsMsg").textContent="ما تمش تسجيل الدخول.";
+                if(gsPendingCb){var fn=gsPendingCb;gsPendingCb=null;fn(false,false);}
+              }
             }
           });
         }
         gClient.requestAccessToken({prompt:gUser?"":"consent"});
-      }catch(e){$("gsMsg").textContent="تعذر تحميل تسجيل الدخول بجوجل (اتأكد من الإنترنت).";}
-    });
+      }catch(e){
+        $("gsMsg").textContent="تعذر تحميل تسجيل الدخول بجوجل (اتأكد من الإنترنت).";
+        if(gsPendingCb){var fn=gsPendingCb;gsPendingCb=null;fn(false,false);}
+      }
+    };
+    function showSyncOkModal(){
+      var old=document.getElementById("gsOkModal");if(old)old.remove();
+      var m=document.createElement("div");m.id="gsOkModal";
+      m.style.cssText="position:fixed;inset:0;z-index:250;display:grid;place-items:center;padding:24px;text-align:center;background:rgba(15,23,42,.72);backdrop-filter:blur(6px)";
+      m.innerHTML='<div style="max-width:340px;width:100%;background:var(--card,#fff);color:var(--ink,#0f172a);border-radius:20px;padding:22px 18px;display:grid;gap:14px;box-shadow:0 20px 50px rgba(0,0,0,.28)"><div style="font-size:1.5rem">✅</div><p style="margin:0;font-size:1.05rem;font-weight:700;line-height:1.8">دلوقتي تقدر تشغل الموقع من أي جهاز تحبه من غير فقدان لبياناتك 😉👌</p><button id="gsOkClose" type="button" class="p" style="width:100%;padding:12px;border-radius:12px;font-weight:700">تمام</button></div>';
+      document.body.appendChild(m);
+      m.querySelector("#gsOkClose").onclick=function(){m.remove();};
+      m.onclick=function(e){if(e.target===m)m.remove();};
+    }
+    window.showGPrompt=function(){
+      if(!cid()||gUser||document.getElementById("gPrompt")||document.getElementById("unGate"))return;
+      try{if(localStorage.getItem("munjiz-gskip")==="1")return;}catch(e){}
+      var m=document.createElement("div");m.id="gPrompt";
+      m.style.cssText="position:fixed;inset:0;z-index:145;display:grid;place-items:center;padding:24px;text-align:center;background:radial-gradient(120% 90% at 50% 0%,#33475e 0%,#1b2736 60%,#121a25 100%);color:#fff;overflow:auto";
+      var bs="border:0;border-radius:14px;padding:14px 22px;font:inherit;width:100%;cursor:pointer;";
+      m.innerHTML='<div style="max-width:340px;width:100%;display:grid;gap:14px;justify-items:center"><div style="font-size:1.45rem;font-weight:700">احفظ بياناتك بحساب جوجل</div><p style="margin:0;color:rgba(255,255,255,.82);line-height:1.9;font-size:.95rem">سجّل بحساب جوجل عشان تحفظ مذاكرتك وعباداتك على حسابك وتفتح الموقع من أي جهاز تاني من غير ما يضيع أي تقدم.</p><button id="gpGo" type="button" style="'+bs+'background:#fff;color:#1b2736;font-size:1.02rem;font-weight:700">تسجيل الدخول بحساب جوجل</button><button id="gpSkip" type="button" style="'+bs+'background:rgba(255,255,255,.12);color:rgba(255,255,255,.85);font-size:.92rem">لاحقاً</button><p id="gpMsg" style="margin:0;min-height:1.4em;color:#ffd28a;line-height:1.7"></p></div>';
+      document.body.appendChild(m);
+      var msg=m.querySelector("#gpMsg"),go=m.querySelector("#gpGo");
+      go.onclick=function(){
+        go.disabled=true;msg.textContent="جاري فتح تسجيل الدخول...";
+        window.gsSignIn(function(ok){
+          go.disabled=false;
+          if(ok){m.remove();}
+          else{msg.textContent="ما تمش تسجيل الدخول، جرّب تاني.";}
+        });
+      };
+      m.querySelector("#gpSkip").onclick=function(){try{localStorage.setItem("munjiz-gskip","1");}catch(e){}m.remove();};
+    };
+    $("gsBtn").addEventListener("click",function(){window.gsSignIn();});
     $("gsNow").addEventListener("click",function(){syncNow(false);});
     $("gsOut").addEventListener("click",function(){
       if(gTok&&window.google&&google.accounts&&google.accounts.oauth2)try{google.accounts.oauth2.revoke(gTok);}catch(e){}
@@ -4365,6 +4433,7 @@ body.dark .qram-pts{color:#ffd23f}
     };
     gsUi();
     if(gTok&&gExp>Date.now()){fetchUser();syncNow(true);}
+    else if(!gUser){setTimeout(function(){if(window.showGPrompt)window.showGPrompt();},350);}
   })();
   renderList();renderProgress();tick();setInterval(tick,1000);
 })();
