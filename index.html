@@ -3837,7 +3837,7 @@ body.dark .qram-pts{color:#ffd23f}
         if(!hasBackup&&!meS().u){msg.textContent="تم ربط حساب جوجل ✓ اختار اسم المستخدم دلوقتي لأول مرة.";if(gsiBox)gsiBox.style.display="none";}
       });
     };
-    function done(ok,u){var me=meS();me.u=u;me.ok=ok;qsave();updGreet();g.remove();if(curView==="ch")renderCh();}
+    function done(ok,u){var me=meS();me.u=u;me.ok=ok;qsave();updGreet();g.remove();if(curView==="ch")renderCh();if(window.showGPrompt)setTimeout(window.showGPrompt,150);}
     btn.onclick=function(){
       var u=inp.value.trim();
       if(!UN_RE.test(u)){msg.textContent="اسم المستخدم من ٣ لـ ٢٠ حرف: حروف أو أرقام أو _ أو نقطة، من غير مسافات.";return;}
