@@ -3453,15 +3453,17 @@ body.dark .qram-pts{color:#ffd23f}
     }else if(lbBackfill(lb)){
       lb.snap=lbCounts();lbPushed="";ch=true;
     }
+    var td0=dayKey(),act0=studiedOn(td0),et0=lb.led[td0]||(lb.led[td0]={s:0,r:0});if(et0.s!==act0){et0.s=act0;ch=true;}
     Object.keys(lb.led||{}).forEach(function(k){var e=lb.led[k];if(e){if((e.s||0)<0){e.s=0;ch=true;}if((e.r||0)<0){e.r=0;ch=true;}}});
     if(ch)qsave();
   }
+  function studiedOn(d){var n=0;state.items.forEach(function(it){if((it.kind||"lec")==="lec"&&it.done&&it.doneOn===d)n++;});return n;}
   function lbDelta(){
     var lb=lbS();if(!lb.snap)return false;var c=lbCounts(),dS=c.s-lb.snap.s,dR=c.r-lb.snap.r;
-    if(!dS&&!dR)return false;var d=dayKey(),e=lb.led[d]||(lb.led[d]={s:0,r:0});
-    if(lb._debtDay!==d){lb._debtDay=d;lb._debtS=0;lb._debtR=0;}
-    if(dS<0){var ns=(e.s||0)+dS;if(ns<0){lb._debtS=(lb._debtS||0)+(-ns);e.s=0;}else e.s=ns;}
-    else if(dS>0){var pS=Math.min(dS,lb._debtS||0);lb._debtS=(lb._debtS||0)-pS;e.s=Math.max(0,(e.s||0)+(dS-pS));}
+    var d=dayKey(),e=lb.led[d]||(lb.led[d]={s:0,r:0}),actS=studiedOn(d),chg=false;
+    if(e.s!==actS){e.s=actS;chg=true;}
+    if(!dS&&!dR){if(chg)qsave();return chg;}
+    if(lb._debtDay!==d){lb._debtDay=d;lb._debtR=0;}
     if(dR<0){var nr=(e.r||0)+dR;if(nr<0){lb._debtR=(lb._debtR||0)+(-nr);e.r=0;}else e.r=nr;}
     else if(dR>0){var pR=Math.min(dR,lb._debtR||0);lb._debtR=(lb._debtR||0)-pR;e.r=Math.max(0,(e.r||0)+(dR-pR));}
     lb.snap=c;qsave();return true;
@@ -3590,7 +3592,7 @@ body.dark .qram-pts{color:#ffd23f}
     q.adh=q.adh||{};Object.keys(qb.adh||{}).forEach(function(d){var x=q.adh[d]||(q.adh[d]={}),y=qb.adh[d]||{};if(y.m)x.m=1;if(y.e)x.e=1;});q.ramDone=Object.assign({},qb.ramDone||{},q.ramDone||{});
     a.quran=q;
     var dy=a.diary||{};Object.keys(b.diary||{}).forEach(function(d){var y=String(b.diary[d]||"");if(!dy[d]||String(dy[d]).length<y.length)dy[d]=y;});a.diary=dy;
-    function mergeLed(la,lb){var out=Object.assign({},la||{});Object.keys(lb||{}).forEach(function(d){var x=out[d],y=lb[d];if(!x)out[d]=y;else out[d]={s:Math.max(x.s||0,y.s||0),r:Math.max(x.r||0,y.r||0)};});return out;}
+    function mergeLed(la,lb){var td=dayKey(),out=Object.assign({},la||{});Object.keys(lb||{}).forEach(function(d){var x=out[d],y=lb[d];if(!x)out[d]=y;else out[d]={s:d===td?studiedOn(td):Math.max(x.s||0,y.s||0),r:preferRemoteId?Math.max(x.r||0,y.r||0):((x.r!=null)?x.r:(y.r||0))};});return out;}
     if((preferRemoteId&&b.lb&&b.lb.id)||(b.lb&&b.lb.asked&&!(a.lb&&a.lb.asked))){var mLed=mergeLed(a.lb&&a.lb.led,b.lb.led);a.lb=JSON.parse(JSON.stringify(b.lb));a.lb.led=mLed;}
     else if(b.lb&&b.lb.led){if(!a.lb)a.lb={};a.lb.led=mergeLed(a.lb.led,b.lb.led);}
     if((preferRemoteId&&b.me&&b.me.u)||(b.me&&b.me.u&&!(a.me&&a.me.u)))a.me=JSON.parse(JSON.stringify(b.me));
