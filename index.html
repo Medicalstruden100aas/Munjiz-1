@@ -196,7 +196,7 @@ input:checked+.rbox{background:var(--acc)}
 .wkx .chev.shut{transform:rotate(135deg);margin:0}
 .wkx .tip{margin:0}
 .wkx small{padding-inline-end:16px}
-#undoBar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:70;max-width:656px;margin:0 auto;background:rgba(47,62,80,.84);background:color-mix(in srgb,var(--main) 88%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--on);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);font-weight:600}
+#undoBar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:70;max-width:656px;margin:0 auto;background:rgba(47,62,80,.84);background:color-mix(in srgb,var(--main) 88%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:var(--on);border-radius:14px;padding:12px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);font-weight:600}
 #undoBar #undoTxt{flex:1}
 #undoBar .uclock{flex:none;width:34px;height:34px}
 #undoBar .uclock svg{width:100%;height:100%;display:block}
@@ -820,7 +820,7 @@ body.dark .qram-pts{color:#ffd23f}
 .plchip.dn{opacity:.65;text-decoration:line-through}
 .plchip span{flex:1;word-break:break-word}
 .plchip button{border:0;background:none;color:var(--mute);cursor:pointer;padding:2px 4px;font-size:.9rem;line-height:1}
-#hamdToast{position:fixed;left:50%;bottom:88px;transform:translate(-50%,16px);z-index:260;padding:10px 20px;border-radius:999px;background:rgba(15,23,42,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font-size:.96rem;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.16);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;white-space:nowrap;max-width:90vw;text-align:center}
+#hamdToast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translate(-50%,-18px);z-index:260;padding:10px 22px;border-radius:999px;background:color-mix(in srgb,var(--main,#0f766e) 92%,#0b1320);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font-size:.96rem;font-weight:700;box-shadow:0 12px 30px rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.24);opacity:0;pointer-events:none;transition:opacity .28s ease,transform .28s cubic-bezier(.22,1,.36,1);white-space:nowrap;max-width:90vw;text-align:center}
 #hamdToast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
