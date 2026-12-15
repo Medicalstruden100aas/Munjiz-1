@@ -2764,7 +2764,7 @@ body.dark .qram-pts{color:#ffd23f}
         else if(rt===lt&&lt===0){if(r.d&&!it.done){it.done=true;if(r.o)it.doneOn=r.o;ch=true;}if(r.r&&!it.rev){it.rev=true;ch=true;}}
       });
       state.items.forEach(function(it){if(it.rev&&!it.rc)it.rc=1;if(!it.rev)it.rc=0;});
-      if(ch){window.LT.quiet=true;save();window.LT.quiet=false;renderList();renderProgress();}
+      if(ch){if(state.lb&&typeof lbCounts==="function")state.lb.snap=lbCounts();window.LT.quiet=true;save();window.LT.quiet=false;renderList();renderProgress();}
       return ch;
     }
   };
@@ -3453,11 +3453,18 @@ body.dark .qram-pts{color:#ffd23f}
     }else if(lbBackfill(lb)){
       lb.snap=lbCounts();lbPushed="";ch=true;
     }
+    Object.keys(lb.led||{}).forEach(function(k){var e=lb.led[k];if(e){if((e.s||0)<0){e.s=0;ch=true;}if((e.r||0)<0){e.r=0;ch=true;}}});
     if(ch)qsave();
   }
   function lbDelta(){
     var lb=lbS();if(!lb.snap)return false;var c=lbCounts(),dS=c.s-lb.snap.s,dR=c.r-lb.snap.r;
-    if(!dS&&!dR)return false;var d=dayKey(),e=lb.led[d]||(lb.led[d]={s:0,r:0});e.s+=dS;e.r+=dR;lb.snap=c;qsave();return true;
+    if(!dS&&!dR)return false;var d=dayKey(),e=lb.led[d]||(lb.led[d]={s:0,r:0});
+    if(lb._debtDay!==d){lb._debtDay=d;lb._debtS=0;lb._debtR=0;}
+    if(dS<0){var ns=(e.s||0)+dS;if(ns<0){lb._debtS=(lb._debtS||0)+(-ns);e.s=0;}else e.s=ns;}
+    else if(dS>0){var pS=Math.min(dS,lb._debtS||0);lb._debtS=(lb._debtS||0)-pS;e.s=Math.max(0,(e.s||0)+(dS-pS));}
+    if(dR<0){var nr=(e.r||0)+dR;if(nr<0){lb._debtR=(lb._debtR||0)+(-nr);e.r=0;}else e.r=nr;}
+    else if(dR>0){var pR=Math.min(dR,lb._debtR||0);lb._debtR=(lb._debtR||0)-pR;e.r=Math.max(0,(e.r||0)+(dR-pR));}
+    lb.snap=c;qsave();return true;
   }
   function lbPts(){
     var lb=lbS(),q=qS(),wk={},days={},schedD={};qWeek().forEach(function(c){wk[c.k]=1;});
@@ -3557,7 +3564,7 @@ body.dark .qram-pts{color:#ffd23f}
       if(x.quran&&typeof x.quran==="object"){state.quran=x.quran;var q=state.quran;
         ["wird","sched"].forEach(function(k){if(!Array.isArray(q[k]))q[k]=[];});["mush","wlog","slog","adh","ramDone"].forEach(function(k){if(!q[k]||typeof q[k]!=="object")q[k]={};});delete q.items;}
       if(x.diary&&typeof x.diary==="object")state.diary=x.diary;
-      if(x.lb&&typeof x.lb==="object")state.lb=x.lb;
+      if(x.lb&&typeof x.lb==="object"){state.lb=x.lb;if(typeof lbCounts==="function")state.lb.snap=lbCounts();}
       if(x.me&&typeof x.me==="object"&&x.me.u){state.me=x.me;try{updGreet();var ug=document.getElementById("unGate");if(ug)ug.remove();}catch(e){}}
       if(x.badges&&typeof x.badges==="object")state.badges=x.badges;
       var byK={};state.items.forEach(function(it){byK[lkey(it)]=it;});
@@ -3604,8 +3611,17 @@ body.dark .qram-pts{color:#ffd23f}
     chPubLoad();chVer();
     chGet("a=cmine&id="+chId()+"&days="+chDays()).then(function(j){if(j&&Array.isArray(j.list)){chData=j.list;if(curView==="ch")chDraw();}}).catch(function(){});
   }
-  var chLastPost=0;
-  function chSync(){var me=meS(),n=chToday();if(!LB_API||!me.u||!me.ok)return;if(n!==chLastLec||Date.now()-chLastPost>60000){chLastLec=n;chLastPost=Date.now();chGet("a=lec&id="+chId()+"&day="+dayKey()+"&n="+n).catch(function(){});}}
+  var chLastPost=0,chSyncP=null;
+  function chSync(){
+    var me=meS(),n=chToday();
+    if(!LB_API||!me.u||!me.ok)return Promise.resolve();
+    if(n!==chLastLec||Date.now()-chLastPost>60000){
+      chLastPost=Date.now();
+      chSyncP=chGet("a=lec&id="+chId()+"&day="+dayKey()+"&n="+n).then(function(j){if(j&&j.ok)chLastLec=n;}).catch(function(){});
+      return chSyncP;
+    }
+    return chSyncP||Promise.resolve();
+  }
   function chMeLine(){
     var e=$("chMeLine");e.innerHTML="";e.appendChild(document.createTextNode("اسم المستخدم بتاعك: "));e.appendChild(qEl("b",null,meS().u));
     var b=qEl("button","qa","تغيير");b.type="button";b.addEventListener("click",function(){unGate(true);});e.appendChild(b);
@@ -3614,8 +3630,8 @@ body.dark .qram-pts{color:#ffd23f}
   }
   function renderCh(){
     lbInit();lbDelta();var ok=!!meS().u;$("chNeed").hidden=ok;$("chMain").hidden=!ok;
-    if(ok){chMeLine();chVisDraw();chDraw();chSync();chLoad();}
-    if(!chTmr)chTmr=setInterval(function(){if(curView==="ch"&&meS().u){lbDelta();chSync();chLoad();}},7000);
+    if(ok){chMeLine();chVisDraw();chDraw();chSync().then(chLoad);}
+    if(!chTmr)chTmr=setInterval(function(){if(curView==="ch"&&meS().u){lbDelta();chSync().then(chLoad);}},7000);
   }
   function chMembers(c){
     var td=dayKey();
