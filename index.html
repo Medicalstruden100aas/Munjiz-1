@@ -2431,19 +2431,43 @@ body.dark .qram-pts{color:#ffd23f}
       var x=PC.t[p[0]],tg=x>now?x:PC.n[p[0]],df=Math.max(0,Math.floor((tg-now)/1000));
       var h=Math.floor(df/3600),mi=Math.floor(df%3600/60),sc=df%60;
       PC.rows[p[0]].cd.textContent=(h<10?"0":"")+h+":"+(mi<10?"0":"")+mi+":"+(sc<10?"0":"")+sc;
-      if(p[0]!=="sunrise"&&tg<bt){bt=tg;best=p[0];}
+      if(tg<bt){bt=tg;best=p[0];}
     });
     PN.forEach(function(p){PC.rows[p[0]].row.classList.toggle("nx",p[0]===best);});
   }
   var cs=$("city");cs.innerHTML='<option value="">اختار مدينتك</option>'+CITIES.map(function(c,i){return '<option value="'+i+'">'+c[0]+'</option>';}).join("");
   function setLoc(n,lat,lng){state.loc={name:n,lat:lat,lng:lng};save();PC.key="";ptick();}
   cs.addEventListener("change",function(){if(cs.value==="")return;var c=CITIES[+cs.value];setLoc(c[0],c[1],c[2]);$("locmsg").textContent="";});
+  function nearCity(lat,lng){
+    var b=null,bd=1e9;
+    CITIES.forEach(function(c){var d=Math.hypot(c[1]-lat,c[2]-lng);if(d<bd){bd=d;b=c;}});
+    return (b&&bd<0.5)?b[0]:"";
+  }
+  function gpsFallback(m,err){
+    m.textContent="جاري تحديد الموقع التقريبي...";
+    fetch("https://get.geojs.io/v1/ip/geo.json",{cache:"no-store"}).then(function(r){return r.json();}).then(function(g){
+      var lat=parseFloat(g&&g.latitude),lng=parseFloat(g&&g.longitude);
+      if(!isNaN(lat)&&!isNaN(lng)){
+        var nc=nearCity(lat,lng);
+        setLoc(nc?("بالقرب من "+nc):"موقعي التقريبي",lat,lng);
+        cs.value="";m.textContent="تم تحديد الموقع تقريبياً"+(nc?" ("+nc+")":"")+".";
+      }else throw new Error("geo");
+    }).catch(function(){
+      if(err&&err.code===1)m.textContent="صلاحية الموقع مرفوضة في المتصفح — اسمح بيها من الإعدادات أو اختار مدينتك من القايمة.";
+      else m.textContent="اتأكد إن الـ GPS أو الإنترنت شغال، أو اختار مدينتك من القايمة.";
+    });
+  }
   $("gps").addEventListener("click",function(){
     var m=$("locmsg");
-    if(!navigator.geolocation){m.textContent="المتصفح مش بيدعم تحديد الموقع، اختار مدينتك من القايمة.";return;}
+    if(!navigator.geolocation){gpsFallback(m,null);return;}
     m.textContent="بحدد موقعك...";
-    try{navigator.geolocation.getCurrentPosition(function(p){setLoc("موقعي الحالي",p.coords.latitude,p.coords.longitude);cs.value="";m.textContent="";},function(){m.textContent="مقدرتش أحدد موقعك. اختار مدينتك من القايمة.";},{timeout:10000});}
-    catch(e){m.textContent="مقدرتش أحدد موقعك. اختار مدينتك من القايمة.";}
+    try{
+      navigator.geolocation.getCurrentPosition(function(p){
+        var nc=nearCity(p.coords.latitude,p.coords.longitude);
+        setLoc(nc||"موقعي الحالي",p.coords.latitude,p.coords.longitude);
+        cs.value="";m.textContent="";
+      },function(err){gpsFallback(m,err);},{enableHighAccuracy:false,timeout:12000,maximumAge:300000});
+    }catch(e){gpsFallback(m,null);}
   });
   $("optStreak").checked=!!state.opts.streak;$("optHide").checked=!!state.opts.hideDone;
   $("optStreak").addEventListener("change",function(){state.opts.streak=this.checked;state.opts.streakSet=true;save();renderStreak();});
