@@ -2,6 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob: data:; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://accounts.google.com https://www.googleapis.com https://get.geojs.io https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>منجز</title>
 <meta name="theme-color" content="#2f3e50">
@@ -1666,7 +1669,7 @@ body.dark .qram-pts{color:#ffd23f}
     if(m==="t"&&!$("nsTx").value)setTimeout(function(){try{$("nsTx").focus();}catch(e){}},250);
   }
   /* الصوتيات: مشغّل + مكتبة + تقسيمات (الملفات بتتحفظ على جهازك في IndexedDB) */
-  var AU={el:null,url:"",cur:"",drag:false,pt:0,fx:null},AU_RATES=[0.25,0.5,0.75,1,1.25,1.5,1.75,2,2.25,2.5,2.75,3],AU_SKIPS=[5,10,15,30],AU_DN=[["off","عادي"],["soft","تنقية خفيفة"],["strong","عزل قوي"]],AUDB=null;
+  var AU={el:null,url:"",cur:"",drag:false,pt:0,fx:null},AU_RATES=[0.25,0.5,0.75,1,1.25,1.5,1.75,2,2.25,2.5,2.75,3],AU_SKIPS=[5,10,15,30],AU_DN=[["off","عادي"],["soft","تنقية طبيعية"],["strong","تركيز على المحاضر"],["ai","عزل ذكي (RNNoise)"]],AUDB=null;
   function aS(){return state.aud;}
   function adbOpen(){return new Promise(function(res,rej){if(AUDB)return res(AUDB);if(!window.indexedDB)return rej(new Error("no idb"));var r=indexedDB.open("mnj-audio",1);r.onupgradeneeded=function(){r.result.createObjectStore("f");};r.onsuccess=function(){AUDB=r.result;res(AUDB);};r.onerror=function(){rej(r.error);};});}
   function adbTx(mode,fn){return adbOpen().then(function(db){return new Promise(function(res,rej){var tx=db.transaction("f",mode),rq=fn(tx.objectStore("f"));tx.oncomplete=function(){res(rq&&rq.result);};tx.onerror=function(){rej(tx.error);};tx.onabort=function(){rej(tx.error);};});});}
@@ -1724,6 +1727,57 @@ body.dark .qram-pts{color:#ffd23f}
   }
   function auSetRate(r){aS().rate=r;auSave();if(AU.el)AU.el.playbackRate=r;auDraw();}
   function auSetSkip(n){n=Math.max(1,Math.min(300,Math.round(+n)||10));aS().skip=n;auSave();auDraw();}
+  function auGateLoop(){
+    var fx=AU.fx;if(!fx||!fx.gOn){if(fx)fx.gRaf=0;return;}
+    fx.gRaf=requestAnimationFrame(auGateLoop);
+    var m=aS().denoise||"off";
+    if(m==="off"||(AU.el&&AU.el.paused)){return;}
+    var buf=fx.buf;fx.ana.getByteTimeDomainData(buf);
+    var sum=0;for(var i=0;i<buf.length;i++){var v=(buf[i]-128)/128;sum+=v*v;}
+    var rms=Math.sqrt(sum/buf.length);
+    if(rms<fx.nf)fx.nf=fx.nf*0.85+rms*0.15;
+    else fx.nf=Math.min(0.035,fx.nf*0.996+rms*0.004);
+    var isStrong=(m==="strong");
+    var th=Math.max(isStrong?0.018:0.011,fx.nf*(isStrong?2.8:2.1));
+    var floor=isStrong?0.26:0.55;
+    var tgt=rms>=th?1:(floor+(1-floor)*Math.pow(rms/th,2.0));
+    var tc=tgt>fx.gVal?0.018:(isStrong?0.19:0.24);
+    fx.gVal+=(tgt-fx.gVal)*0.35;
+    fx.gate.gain.setTargetAtTime(tgt,fx.ctx.currentTime,tc);
+  }
+  var RN_CDN="https://cdn.jsdelivr.net/npm/@sapphi-red/web-noise-suppressor@0.4.1/dist";
+  var RN_LOADING=false;
+  function auStatus(txt){var el=$("auMsg");if(el)el.textContent=txt||"";}
+  async function auRnEnsure(fx){
+    if(fx.rn)return fx.rn;
+    if(RN_LOADING)return null;
+    if(!fx.ctx.audioWorklet||typeof WebAssembly==="undefined")throw new Error("no-worklet");
+    RN_LOADING=true;
+    auStatus("جاري تحميل عزل الذكاء الاصطناعي (RNNoise)...");
+    try{
+      var mod=await import(RN_CDN+"/index.js");
+      var wasmBinary=await mod.loadRnnoise({url:RN_CDN+"/rnnoise.wasm",simdUrl:RN_CDN+"/rnnoise_simd.wasm"});
+      var wr=await fetch(RN_CDN+"/rnnoiseWorklet.js",{mode:"cors"});
+      if(!wr.ok)throw new Error("worklet-fetch");
+      var wCode=await wr.text();
+      var wUrl=URL.createObjectURL(new Blob([wCode],{type:"application/javascript"}));
+      try{await fx.ctx.audioWorklet.addModule(wUrl);}finally{setTimeout(function(){URL.revokeObjectURL(wUrl);},5000);}
+      var rn=new mod.RnnoiseWorkletNode(fx.ctx,{wasmBinary:wasmBinary,maxChannels:2});
+      var aiDry=fx.ctx.createGain(),aiWet=fx.ctx.createGain();
+      aiDry.gain.value=1;aiWet.gain.value=0;
+      fx.hp2.disconnect();
+      fx.hp2.connect(aiDry);aiDry.connect(fx.mud);
+      fx.hp2.connect(rn);rn.connect(aiWet);aiWet.connect(fx.mud);
+      fx.rn=rn;fx.aiDry=aiDry;fx.aiWet=aiWet;
+      auStatus("تم تفعيل عزل الذكاء الاصطناعي (RNNoise) ✓");
+      return rn;
+    }catch(e){
+      auStatus("تعذر تحميل العزل الذكي (اتأكد من الإنترنت) — تم التبديل للتركيز المحلي.");
+      throw e;
+    }finally{
+      RN_LOADING=false;
+    }
+  }
   function auFxEnsure(){
     if(AU.fx)return AU.fx;
     var AC=window.AudioContext||window.webkitAudioContext;
@@ -1731,15 +1785,20 @@ body.dark .qram-pts{color:#ffd23f}
     try{
       var ctx=new AC(),src=ctx.createMediaElementSource(AU.el);
       var dry=ctx.createGain(),wet=ctx.createGain();
-      var hp=ctx.createBiquadFilter();hp.type="highpass";hp.Q.value=0.8;
-      var notch=ctx.createBiquadFilter();notch.type="peaking";notch.frequency.value=420;notch.Q.value=0.9;
-      var peak=ctx.createBiquadFilter();peak.type="peaking";peak.frequency.value=1950;peak.Q.value=1.0;
-      var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.Q.value=0.75;
+      var hp1=ctx.createBiquadFilter();hp1.type="highpass";hp1.Q.value=0.707;
+      var hp2=ctx.createBiquadFilter();hp2.type="highpass";hp2.Q.value=0.707;
+      var mud=ctx.createBiquadFilter();mud.type="peaking";mud.frequency.value=290;mud.Q.value=1.05;
+      var pres=ctx.createBiquadFilter();pres.type="peaking";pres.frequency.value=2750;pres.Q.value=1.15;
+      var tame=ctx.createBiquadFilter();tame.type="peaking";tame.frequency.value=4200;tame.Q.value=1.6;
+      var lp=ctx.createBiquadFilter();lp.type="lowpass";lp.Q.value=0.707;
+      var ana=ctx.createAnalyser();ana.fftSize=512;ana.smoothingTimeConstant=0.5;
+      var gate=ctx.createGain();gate.gain.value=1;
       var comp=ctx.createDynamicsCompressor();
       var make=ctx.createGain();
       src.connect(dry);dry.connect(ctx.destination);
-      src.connect(hp);hp.connect(notch);notch.connect(peak);peak.connect(lp);lp.connect(comp);comp.connect(make);make.connect(wet);wet.connect(ctx.destination);
-      AU.fx={ctx:ctx,dry:dry,wet:wet,hp:hp,notch:notch,peak:peak,lp:lp,comp:comp,make:make};
+      src.connect(hp1);hp1.connect(hp2);hp2.connect(mud);mud.connect(pres);pres.connect(tame);tame.connect(lp);
+      lp.connect(ana);lp.connect(gate);gate.connect(comp);comp.connect(make);make.connect(wet);wet.connect(ctx.destination);
+      AU.fx={ctx:ctx,dry:dry,wet:wet,hp1:hp1,hp2:hp2,mud:mud,pres:pres,tame:tame,lp:lp,ana:ana,gate:gate,comp:comp,make:make,buf:new Uint8Array(ana.fftSize),nf:0.008,gVal:1,gOn:false,gRaf:0};
       return AU.fx;
     }catch(e){return null;}
   }
@@ -1750,24 +1809,62 @@ body.dark .qram-pts{color:#ffd23f}
     if(fx.ctx.state==="suspended")try{fx.ctx.resume();}catch(e){}
     var t=fx.ctx.currentTime;
     if(m==="off"){
-      fx.dry.gain.setValueAtTime(1,t);fx.wet.gain.setValueAtTime(0,t);return;
+      fx.dry.gain.setTargetAtTime(1,t,0.03);fx.wet.gain.setTargetAtTime(0,t,0.03);
+      fx.gOn=false;fx.gate.gain.setTargetAtTime(1,t,0.03);
+      if(fx.gRaf){cancelAnimationFrame(fx.gRaf);fx.gRaf=0;}
+      return;
     }
-    fx.dry.gain.setValueAtTime(0,t);fx.wet.gain.setValueAtTime(1,t);
+    fx.dry.gain.setTargetAtTime(0,t,0.03);fx.wet.gain.setTargetAtTime(1,t,0.03);
+    function setAiBypass(on){
+      if(fx.aiDry&&fx.aiWet){
+        fx.aiDry.gain.setTargetAtTime(on?0:1,fx.ctx.currentTime,0.03);
+        fx.aiWet.gain.setTargetAtTime(on?1:0,fx.ctx.currentTime,0.03);
+      }
+    }
+    if(m==="ai"){
+      fx.hp1.frequency.setTargetAtTime(110,t,0.03);fx.hp2.frequency.setTargetAtTime(110,t,0.03);
+      fx.mud.frequency.setTargetAtTime(280,t,0.03);fx.mud.gain.setTargetAtTime(-2.5,t,0.03);
+      fx.pres.frequency.setTargetAtTime(2750,t,0.03);fx.pres.gain.setTargetAtTime(2.0,t,0.03);
+      fx.tame.gain.setTargetAtTime(-1.0,t,0.03);
+      fx.lp.frequency.setTargetAtTime(8500,t,0.03);
+      fx.comp.threshold.setTargetAtTime(-10,t,0.03);fx.comp.knee.setTargetAtTime(12,t,0.03);fx.comp.ratio.setTargetAtTime(4,t,0.03);fx.comp.attack.setTargetAtTime(0.003,t,0.03);fx.comp.release.setTargetAtTime(0.12,t,0.03);
+      fx.make.gain.setTargetAtTime(1.04,t,0.03);
+      if(fx.rn){
+        setAiBypass(true);fx.gOn=false;fx.gate.gain.setTargetAtTime(1,t,0.03);
+        if(fx.gRaf){cancelAnimationFrame(fx.gRaf);fx.gRaf=0;}
+        auStatus("عزل الذكاء الاصطناعي (RNNoise) مفعّل ✓");
+      }else{
+        fx.gOn=true;if(!fx.gRaf)fx.gRaf=requestAnimationFrame(auGateLoop);
+        auRnEnsure(fx).then(function(){
+          if((aS().denoise||"off")==="ai"){
+            setAiBypass(true);fx.gOn=false;fx.gate.gain.setTargetAtTime(1,fx.ctx.currentTime,0.03);
+            if(fx.gRaf){cancelAnimationFrame(fx.gRaf);fx.gRaf=0;}
+          }
+        }).catch(function(){
+          if((aS().denoise||"off")==="ai"){aS().denoise="strong";auSave();auDraw();auFxApply();}
+        });
+      }
+      return;
+    }
+    setAiBypass(false);
     if(m==="soft"){
-      fx.hp.frequency.setValueAtTime(130,t);
-      fx.notch.gain.setValueAtTime(-2.5,t);
-      fx.peak.frequency.setValueAtTime(2000,t);fx.peak.gain.setValueAtTime(3.5,t);
-      fx.lp.frequency.setValueAtTime(5200,t);
-      fx.comp.threshold.setValueAtTime(-22,t);fx.comp.knee.setValueAtTime(18,t);fx.comp.ratio.setValueAtTime(3.5,t);fx.comp.attack.setValueAtTime(0.006,t);fx.comp.release.setValueAtTime(0.18,t);
-      fx.make.gain.setValueAtTime(1.18,t);
+      fx.hp1.frequency.setTargetAtTime(95,t,0.03);fx.hp2.frequency.setTargetAtTime(95,t,0.03);
+      fx.mud.frequency.setTargetAtTime(280,t,0.03);fx.mud.gain.setTargetAtTime(-2.5,t,0.03);
+      fx.pres.frequency.setTargetAtTime(2700,t,0.03);fx.pres.gain.setTargetAtTime(1.8,t,0.03);
+      fx.tame.gain.setTargetAtTime(0,t,0.03);
+      fx.lp.frequency.setTargetAtTime(9500,t,0.03);
+      fx.comp.threshold.setTargetAtTime(-10,t,0.03);fx.comp.knee.setTargetAtTime(12,t,0.03);fx.comp.ratio.setTargetAtTime(4,t,0.03);fx.comp.attack.setTargetAtTime(0.003,t,0.03);fx.comp.release.setTargetAtTime(0.12,t,0.03);
+      fx.make.gain.setTargetAtTime(1.02,t,0.03);
     }else{
-      fx.hp.frequency.setValueAtTime(235,t);
-      fx.notch.gain.setValueAtTime(-4.5,t);
-      fx.peak.frequency.setValueAtTime(1900,t);fx.peak.gain.setValueAtTime(6.5,t);
-      fx.lp.frequency.setValueAtTime(3600,t);
-      fx.comp.threshold.setValueAtTime(-28,t);fx.comp.knee.setValueAtTime(16,t);fx.comp.ratio.setValueAtTime(6,t);fx.comp.attack.setValueAtTime(0.004,t);fx.comp.release.setValueAtTime(0.14,t);
-      fx.make.gain.setValueAtTime(1.38,t);
+      fx.hp1.frequency.setTargetAtTime(135,t,0.03);fx.hp2.frequency.setTargetAtTime(135,t,0.03);
+      fx.mud.frequency.setTargetAtTime(300,t,0.03);fx.mud.gain.setTargetAtTime(-4.0,t,0.03);
+      fx.pres.frequency.setTargetAtTime(2800,t,0.03);fx.pres.gain.setTargetAtTime(2.8,t,0.03);
+      fx.tame.gain.setTargetAtTime(-1.5,t,0.03);
+      fx.lp.frequency.setTargetAtTime(7200,t,0.03);
+      fx.comp.threshold.setTargetAtTime(-12,t,0.03);fx.comp.knee.setTargetAtTime(10,t,0.03);fx.comp.ratio.setTargetAtTime(6,t,0.03);fx.comp.attack.setTargetAtTime(0.002,t,0.03);fx.comp.release.setTargetAtTime(0.10,t,0.03);
+      fx.make.gain.setTargetAtTime(1.0,t,0.03);
     }
+    fx.gOn=true;if(!fx.gRaf)fx.gRaf=requestAnimationFrame(auGateLoop);
   }
   function auSetDenoise(m){aS().denoise=m;auSave();auFxApply();auDraw();}
   function auChips(box,vals,sel,fn,lab){box.innerHTML="";vals.forEach(function(v){var b=document.createElement("button");b.type="button";b.textContent=lab(v);b.setAttribute("aria-pressed",sel(v)?"true":"false");b.addEventListener("click",function(){fn(v);});box.appendChild(b);});}
