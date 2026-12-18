@@ -1770,12 +1770,13 @@ body.dark .qram-pts{color:#ffd23f}
       var wCode=await wk.res.text();
       var wUrl=URL.createObjectURL(new Blob([wCode],{type:"application/javascript"}));
       try{await fx.ctx.audioWorklet.addModule(wUrl);}finally{setTimeout(function(){URL.revokeObjectURL(wUrl);},5000);}
-      var rn=new mod.RnnoiseWorkletNode(fx.ctx,{wasmBinary:wasmBinary,maxChannels:2});
+      var mono=fx.ctx.createGain();mono.channelCount=1;mono.channelCountMode="explicit";mono.channelInterpretation="speakers";
+      var rn=new mod.RnnoiseWorkletNode(fx.ctx,{wasmBinary:wasmBinary,maxChannels:1});
       var aiDry=fx.ctx.createGain(),aiWet=fx.ctx.createGain();
       aiDry.gain.value=1;aiWet.gain.value=0;
       fx.hp2.disconnect();
       fx.hp2.connect(aiDry);aiDry.connect(fx.mud);
-      fx.hp2.connect(rn);rn.connect(aiWet);aiWet.connect(fx.mud);
+      fx.hp2.connect(mono);mono.connect(rn);rn.connect(aiWet);aiWet.connect(fx.mud);
       fx.rn=rn;fx.aiDry=aiDry;fx.aiWet=aiWet;
       auStatus("تم تفعيل عزل الذكاء الاصطناعي (RNNoise) ✓");
       return rn;
@@ -1792,7 +1793,7 @@ body.dark .qram-pts{color:#ffd23f}
     var AC=window.AudioContext||window.webkitAudioContext;
     if(!AC||!AU.el)return null;
     try{
-      var ctx=new AC(),src=ctx.createMediaElementSource(AU.el);
+      var ctx;try{ctx=new AC({latencyHint:"playback"});}catch(e){ctx=new AC();}var src=ctx.createMediaElementSource(AU.el);
       var dry=ctx.createGain(),wet=ctx.createGain();
       var hp1=ctx.createBiquadFilter();hp1.type="highpass";hp1.Q.value=0.707;
       var hp2=ctx.createBiquadFilter();hp2.type="highpass";hp2.Q.value=0.707;
@@ -1826,8 +1827,8 @@ body.dark .qram-pts{color:#ffd23f}
     fx.dry.gain.setTargetAtTime(0,t,0.03);fx.wet.gain.setTargetAtTime(1,t,0.03);
     function setAiBypass(on){
       if(fx.aiDry&&fx.aiWet){
-        fx.aiDry.gain.setTargetAtTime(on?0:1,fx.ctx.currentTime,0.03);
-        fx.aiWet.gain.setTargetAtTime(on?1:0,fx.ctx.currentTime,0.03);
+        fx.aiDry.gain.setTargetAtTime(on?0.14:1,fx.ctx.currentTime,0.03);
+        fx.aiWet.gain.setTargetAtTime(on?0.86:0,fx.ctx.currentTime,0.03);
       }
     }
     if(m==="ai"){
