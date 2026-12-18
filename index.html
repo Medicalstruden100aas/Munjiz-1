@@ -1763,10 +1763,10 @@ body.dark .qram-pts{color:#ffd23f}
     auStatus("جاري تحميل عزل الذكاء الاصطناعي (RNNoise)...");
     try{
       var mod=await import(RN_PKG+"/dist/index.js");
-      var wf=await rnFetchFirst([RN_PKG+"/rnnoise.wasm",RN_PKG+"/dist/rnnoise.wasm"]);
-      var sf=null;try{sf=await rnFetchFirst([RN_PKG+"/rnnoise_simd.wasm",RN_PKG+"/dist/rnnoise_simd.wasm"]);}catch(e){}
+      var wf=await rnFetchFirst([RN_PKG+"/dist/rnnoise.wasm",RN_PKG+"/rnnoise.wasm"]);
+      var sf=null;try{sf=await rnFetchFirst([RN_PKG+"/dist/rnnoise_simd.wasm",RN_PKG+"/rnnoise_simd.wasm"]);}catch(e){}
       var wasmBinary=await mod.loadRnnoise({url:wf.url,simdUrl:sf?sf.url:wf.url});
-      var wk=await rnFetchFirst([RN_PKG+"/rnnoiseWorklet.js",RN_PKG+"/dist/rnnoiseWorklet.js"]);
+      var wk=await rnFetchFirst([RN_PKG+"/dist/rnnoise/workletProcessor.js",RN_PKG+"/rnnoiseWorklet.js",RN_PKG+"/dist/rnnoiseWorklet.js"]);
       var wCode=await wk.res.text();
       var wUrl=URL.createObjectURL(new Blob([wCode],{type:"application/javascript"}));
       try{await fx.ctx.audioWorklet.addModule(wUrl);}finally{setTimeout(function(){URL.revokeObjectURL(wUrl);},5000);}
