@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://accounts.google.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob: data:; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://accounts.google.com https://www.googleapis.com https://get.geojs.io https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://accounts.google.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob: data:; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://accounts.google.com https://www.googleapis.com https://get.geojs.io https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1745,9 +1745,16 @@ body.dark .qram-pts{color:#ffd23f}
     fx.gVal+=(tgt-fx.gVal)*0.35;
     fx.gate.gain.setTargetAtTime(tgt,fx.ctx.currentTime,tc);
   }
-  var RN_CDN="https://cdn.jsdelivr.net/npm/@sapphi-red/web-noise-suppressor@0.4.1/dist";
+  var RN_PKG="https://cdn.jsdelivr.net/npm/@sapphi-red/web-noise-suppressor@0.4.1";
   var RN_LOADING=false;
   function auStatus(txt){var el=$("auMsg");if(el)el.textContent=txt||"";}
+  async function rnFetchFirst(urls){
+    var last=null;
+    for(var i=0;i<urls.length;i++){
+      try{var r=await fetch(urls[i],{mode:"cors"});if(r.ok)return {url:urls[i],res:r};last=new Error("HTTP "+r.status);}catch(e){last=e;}
+    }
+    throw last||new Error("fetch-fail");
+  }
   async function auRnEnsure(fx){
     if(fx.rn)return fx.rn;
     if(RN_LOADING)return null;
@@ -1755,11 +1762,12 @@ body.dark .qram-pts{color:#ffd23f}
     RN_LOADING=true;
     auStatus("جاري تحميل عزل الذكاء الاصطناعي (RNNoise)...");
     try{
-      var mod=await import(RN_CDN+"/index.js");
-      var wasmBinary=await mod.loadRnnoise({url:RN_CDN+"/rnnoise.wasm",simdUrl:RN_CDN+"/rnnoise_simd.wasm"});
-      var wr=await fetch(RN_CDN+"/rnnoiseWorklet.js",{mode:"cors"});
-      if(!wr.ok)throw new Error("worklet-fetch");
-      var wCode=await wr.text();
+      var mod=await import(RN_PKG+"/dist/index.js");
+      var wf=await rnFetchFirst([RN_PKG+"/rnnoise.wasm",RN_PKG+"/dist/rnnoise.wasm"]);
+      var sf=null;try{sf=await rnFetchFirst([RN_PKG+"/rnnoise_simd.wasm",RN_PKG+"/dist/rnnoise_simd.wasm"]);}catch(e){}
+      var wasmBinary=await mod.loadRnnoise({url:wf.url,simdUrl:sf?sf.url:wf.url});
+      var wk=await rnFetchFirst([RN_PKG+"/rnnoiseWorklet.js",RN_PKG+"/dist/rnnoiseWorklet.js"]);
+      var wCode=await wk.res.text();
       var wUrl=URL.createObjectURL(new Blob([wCode],{type:"application/javascript"}));
       try{await fx.ctx.audioWorklet.addModule(wUrl);}finally{setTimeout(function(){URL.revokeObjectURL(wUrl);},5000);}
       var rn=new mod.RnnoiseWorkletNode(fx.ctx,{wasmBinary:wasmBinary,maxChannels:2});
@@ -1772,7 +1780,8 @@ body.dark .qram-pts{color:#ffd23f}
       auStatus("تم تفعيل عزل الذكاء الاصطناعي (RNNoise) ✓");
       return rn;
     }catch(e){
-      auStatus("تعذر تحميل العزل الذكي (اتأكد من الإنترنت) — تم التبديل للتركيز المحلي.");
+      var reason=(e&&e.message)?(" ("+String(e.message).slice(0,48)+")"):"";
+      auStatus("تعذر تحميل العزل الذكي"+reason+" — تم التبديل للتركيز المحلي.");
       throw e;
     }finally{
       RN_LOADING=false;
