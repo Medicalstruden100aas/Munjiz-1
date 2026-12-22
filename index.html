@@ -1220,7 +1220,7 @@ body.dark .qram-pts{color:#ffd23f}
 (function(){
   var KEY="lectures-tracker-v2";
   var BATCHES=[
-  {id:"erd_v6_w1",week:"الأسبوع الأول",groups:[
+  {id:"erd_v7_w1",week:"الأسبوع الأول",groups:[
     ["Anatomy",[
       "Lec(1): Anatomy of Endocrine Glands, Hypothalamus & Pituitary gland",
       "Lec(2): Anatomy of Thyroid and parathyroid glands"
@@ -1238,7 +1238,7 @@ body.dark .qram-pts{color:#ffd23f}
       "Lec(2): Insulin and Glucagon"
     ]]
   ]},
-  {id:"erd_v6_w2",week:"الأسبوع الثاني",groups:[
+  {id:"erd_v7_w2",week:"الأسبوع الثاني",groups:[
     ["Anatomy",[
       "Lec(3): Anatomy of Suprarenal Glands & Pancreas"
     ]],
@@ -1256,7 +1256,7 @@ body.dark .qram-pts{color:#ffd23f}
       "Lec(2): Pathology of thyroid & parathyroid glands I"
     ]]
   ]},
-  {id:"erd_v6_w3",week:"الأسبوع الثالث",groups:[
+  {id:"erd_v7_w3",week:"الأسبوع الثالث",groups:[
     ["Anatomy",[
       "Lec(4): Anatomy of male reproductive system",
       "Lec(5): Anatomy of Female reproductive system"
@@ -1278,9 +1278,9 @@ body.dark .qram-pts{color:#ffd23f}
       "Lec(3): Thyroid Gland - 2"
     ]]
   ]},
-  {id:"erd_v6_w4",week:"الأسبوع الرابع",groups:[
+  {id:"erd_v7_w4",week:"الأسبوع الرابع",groups:[
     ["Anatomy",[
-      "Lec(6): Genital System development"
+      "Lec(7): Development of male reproductive system"
     ]],
     ["Physiology",[
       "Lec(9): The Female Reproductive System and Ovarian cycle",
@@ -1302,9 +1302,9 @@ body.dark .qram-pts{color:#ffd23f}
       "Lec(4): Corticosteroids"
     ]]
   ]},
-  {id:"erd_v6_rest",week:"باقي المواد",groups:[
+  {id:"erd_v7_rest",week:"باقي المواد",groups:[
     ["Anatomy",[
-      "Lec(7): Development of male reproductive system",
+      "Lec(6): Genital System development",
       "Lec(8): Embryology of Female genital system",
       "Lec(9): Anatomy of the Pelvis",
       "Lec(10): Anatomy of the Perineum"
@@ -1339,7 +1339,7 @@ body.dark .qram-pts{color:#ffd23f}
   var state={items:[],date:"",seeded:[]};
   try{var sv=localStorage.getItem(KEY);if(sv){var p=JSON.parse(sv);if(p&&Array.isArray(p.items)){state=p;if(!Array.isArray(state.seeded))state.seeded=[];}else if(p&&p.v>=3){state._down=p;}}}catch(e){}
   function uid(){return "i"+Math.random().toString(36).slice(2,9)}
-  if(state.seeded.indexOf("erd_v6")<0){
+  if(state.seeded.indexOf("erd_v7")<0){
     var prevErd={};
     state.items.forEach(function(it){
       if((it.blk||"ERD")==="ERD"&&(it.done||it.rev||it.rc)){
@@ -1377,7 +1377,7 @@ body.dark .qram-pts{color:#ffd23f}
     });
     delete state._prevErd;
   }
-  if(state.seeded.indexOf("erd_v6")<0)state.seeded.push("erd_v6");
+  if(state.seeded.indexOf("erd_v7")<0)state.seeded.push("erd_v7");
   if(!state.opts||typeof state.opts!=="object")state.opts={streak:true,hideDone:false,streakSet:true};
   if(!state.opts.streakSet){state.opts.streak=true;state.opts.streakSet=true;}
   state.items.forEach(function(it){if(!it.id)it.id=uid();if(!it.blk){it.blk="ERD";it.kind="lec";}});
