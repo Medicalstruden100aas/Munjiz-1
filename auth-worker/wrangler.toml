@@ -1,0 +1,10 @@
+name = "munjiz-auth"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# Set these securely via Cloudflare Dashboard (Settings -> Variables and Secrets)
+# or with `wrangler secret put <NAME>`:
+#   GOOGLE_CLIENT_ID
+#   GOOGLE_CLIENT_SECRET
+#   TOKEN_KEY
+#   ALLOWED_ORIGINS  (e.g. https://medicalstruden100aas.github.io,https://your-site.netlify.app)

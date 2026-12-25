@@ -4444,17 +4444,29 @@ body.dark .qram-pts{color:#ffd23f}
   /* المزامنة مع حساب جوجل (Google Drive appDataFolder) */
   (function(){
     var GOOGLE_CLIENT_ID="964928538300-mec6ejjrt70si1tbpjr2i9r9fs9p9e99.apps.googleusercontent.com";
-    var GS_FILE="munjiz-sync.json",GS_TK="munjiz-gtok",GS_U="munjiz-gu",GS_CID="munjiz-gclient",GS_DIRTY="munjiz-gdirty",GS_LAST="munjiz-glast";
+    var AUTH_API="";   /* رابط سيرفر تجديد الجلسة (Cloudflare Worker) — شوف README_AUTH_BACKEND.txt. لو فاضي يشتغل بالوضع العادي */
+    var GS_FILE="munjiz-sync.json",GS_TK="munjiz-gtok",GS_SESS="munjiz-gsess",GS_U="munjiz-gu",GS_CID="munjiz-gclient",GS_DIRTY="munjiz-gdirty",GS_LAST="munjiz-glast";
     var REFRESH_BUFFER=5*60*1000,SILENT_COOLDOWN=2*60*1000;
-    var gTok=null,gExp=0,gUser=null,gBusy=false,gSaveT=null,gClient=null,gRefT=null,gLastSilent=0,gSilentAttempt=false,gDirty=false,gLastSync=0;
+    var gTok=null,gExp=0,gSess=null,gUser=null,gBusy=false,gSaveT=null,gClient=null,gCodeClient=null,gRefT=null,gLastSilent=0,gSilentAttempt=false,gDirty=false,gLastSync=0;
     try{
       var st=JSON.parse(localStorage.getItem(GS_TK)||"null");
       if(st&&st.t&&st.exp>Date.now()+60000){gTok=st.t;gExp=st.exp;}
+      gSess=localStorage.getItem(GS_SESS)||null;
       gUser=JSON.parse(localStorage.getItem(GS_U)||"null");
       gDirty=localStorage.getItem(GS_DIRTY)==="1";
       gLastSync=Number(localStorage.getItem(GS_LAST)||0)||0;
     }catch(e){}
+    function authBase(){return (AUTH_API||"").trim().replace(/\/+$/,"");}
+    function hasBackend(){return !!authBase();}
     function hasTok(){return !!(gTok&&gExp>Date.now()+30000);}
+    function saveTok(tok,expIn){
+      gTok=tok;gExp=Date.now()+((Number(expIn)||3500)*1000);
+      try{localStorage.setItem(GS_TK,JSON.stringify({t:gTok,exp:gExp}));}catch(e){}
+    }
+    function saveSess(s){
+      gSess=s||null;
+      try{if(gSess)localStorage.setItem(GS_SESS,gSess);else localStorage.removeItem(GS_SESS);}catch(e){}
+    }
     function setDirty(v){gDirty=!!v;try{if(gDirty)localStorage.setItem(GS_DIRTY,"1");else localStorage.removeItem(GS_DIRTY);}catch(e){}}
     function fmtTime(ms){try{return new Date(ms).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});}catch(e){return "";}}
     function cid(){return GOOGLE_CLIENT_ID||(function(){try{return (localStorage.getItem(GS_CID)||"").trim();}catch(e){return "";}})();}
@@ -4463,17 +4475,19 @@ body.dark .qram-pts{color:#ffd23f}
       if(!hasTok()||!cid())return;
       var delay=Math.max(15000,gExp-Date.now()-REFRESH_BUFFER);
       gRefT=setTimeout(function(){
-        if(document.visibilityState==="visible"&&navigator.onLine!==false)requestToken(true);
+        if(navigator.onLine===false)return;
+        if(hasBackend()&&gSess)backendRefresh(true);
+        else if(document.visibilityState==="visible")requestToken(true);
       },delay);
     }
     function gsUi(){
-      var id=cid(),linked=!!gUser,tokOk=hasTok();
+      var id=cid(),linked=!!gUser,tokOk=hasTok(),bgReady=hasBackend()&&!!gSess;
       $("gsSetup").hidden=!!id;
       $("gsBtn").hidden=!id||linked;
       $("gsNow").hidden=!id||!linked;
       $("gsOut").hidden=!id||!linked;
-      $("gsNow").classList.toggle("p",linked&&!tokOk);
-      $("gsNow").textContent=linked&&!tokOk?"تجديد ومزامنة":"مزامنة الآن";
+      $("gsNow").classList.toggle("p",linked&&!tokOk&&!bgReady);
+      $("gsNow").textContent=linked&&!tokOk&&!bgReady?"تجديد ومزامنة":"مزامنة الآن";
       var ub=$("gsUser");
       if(linked){
         ub.hidden=false;$("gsName").textContent=gUser.name||"حساب جوجل";$("gsEmail").textContent=gUser.email||"";
@@ -4482,7 +4496,7 @@ body.dark .qram-pts{color:#ffd23f}
       $("gsInfo").textContent=!id
         ?"عشان تسجيل الدخول بجوجل يشتغل على رابط موقعك، اعمل Web OAuth Client ID من console.cloud.google.com (Google Drive API + scope: drive.appdata) وحط رابط موقعك في Authorized JavaScript origins، وبعدين الصقه هنا أو ابعتهولي أثبتهولك للكل:"
         :(linked
-          ?(tokOk?"حسابك مربوط. أي محاضرة أو عبادة بتتعلّم عليها بتتزامن تلقائياً وتظهر على كل أجهزتك.":"حسابك مربوط ومحفوظ على الجهاز ده. لو انتهت صلاحية الجلسة المؤقتة من جوجل، اضغط «تجديد ومزامنة» وهيكمّل من غير ما يطلب منك تسجّل من الأول.")
+          ?(tokOk||bgReady?"حسابك مربوط. أي محاضرة أو عبادة بتتعلّم عليها بتتزامن تلقائياً وتظهر على كل أجهزتك.":"حسابك مربوط ومحفوظ على الجهاز ده. لو انتهت صلاحية الجلسة المؤقتة من جوجل، اضغط «تجديد ومزامنة» وهيكمّل من غير ما يطلب منك تسجّل من الأول.")
           :"سجّل بحساب جوجل عشان تحفظ تقدمك ومذاكرتك وتفتحهم من أي موبايل أو جهاز تاني.");
       if(linked&&!gBusy&&!$("gsMsg").textContent){
         var parts=[];
@@ -4544,19 +4558,71 @@ body.dark .qram-pts{color:#ffd23f}
       }catch(e){
         setDirty(true);
         if(e&&e.message==="auth"){
+          if(hasBackend()&&gSess){
+            gBusy=false;
+            var ok=await backendRefresh(!!quiet);
+            if(ok)return syncNow(quiet,preferRemoteId);
+          }
           if(!quiet)$("gsMsg").textContent="انتهت صلاحية الجلسة المؤقتة، اضغط «تجديد ومزامنة» لتحديثها.";
         }else if(!quiet){
           $("gsMsg").textContent="تعذر الاتصال بالمزامنة، جرّب تاني.";
         }
       }finally{gBusy=false;gsUi();}
     }
-    var gsPendingCb=null,gsReqBusy=false;
+    var gsPendingCb=null,gsReqBusy=false,gBgRefBusy=false;
     function finishReq(ok,hasRem){
       gsReqBusy=false;
       if(gsPendingCb){var fn=gsPendingCb;gsPendingCb=null;fn(!!ok,!!hasRem);}
     }
+    async function backendRefresh(quiet){
+      if(!hasBackend()||!gSess||gBgRefBusy||navigator.onLine===false)return false;
+      gBgRefBusy=true;
+      if(!quiet)$("gsMsg").textContent="جاري تجديد المزامنة...";
+      try{
+        var r=await fetch(authBase()+"/auth/refresh",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session_token:gSess})});
+        var data=await r.json().catch(function(){return {};});
+        if(r.status===401&&data.error==="invalid_grant"){
+          saveSess(null);gTok=null;gExp=0;clearTimeout(gRefT);gRefT=null;
+          try{localStorage.removeItem(GS_TK);}catch(e){}
+          gsUi();
+          if(!quiet)$("gsMsg").textContent="انتهى ربط حساب جوجل، اضغط «تجديد ومزامنة» لإعادة الربط.";
+          return false;
+        }
+        if(!r.ok||!data.access_token)return false;
+        if(data.session_token)saveSess(data.session_token);
+        saveTok(data.access_token,data.expires_in);
+        schedRefresh();gsUi();fetchUser();
+        if(gDirty||!quiet)await syncNow(!!quiet);
+        return true;
+      }catch(e){
+        if(!quiet)$("gsMsg").textContent="تعذر الاتصال بخادم المزامنة، جرّب تاني.";
+        return false;
+      }finally{gBgRefBusy=false;}
+    }
+    async function backendExchange(code,cb){
+      var firstLink=!gUser;
+      $("gsMsg").textContent="جاري ربط الحساب...";
+      try{
+        var r=await fetch(authBase()+"/auth/exchange",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code})});
+        var data=await r.json().catch(function(){return {};});
+        if(!r.ok||!data.access_token){
+          $("gsMsg").textContent="تعذر ربط الحساب، جرّب تاني.";
+          finishReq(false,false);return;
+        }
+        if(data.session_token)saveSess(data.session_token);
+        saveTok(data.access_token,data.expires_in);
+        schedRefresh();gsUi();fetchUser();
+        var hasRem=await syncNow(false,firstLink);
+        if(firstLink)showSyncOkModal();
+        finishReq(true,!!hasRem);
+      }catch(e){
+        $("gsMsg").textContent="تعذر الاتصال بخادم المزامنة، جرّب تاني.";
+        finishReq(false,false);
+      }
+    }
     async function requestToken(silent,cb){
       var id=cid();if(!id){if(cb)cb(false,false);return;}
+      if(silent&&hasBackend()&&gSess){backendRefresh(true);return;}
       if(silent){
         if(gsReqBusy||!gUser||hasTok()||navigator.onLine===false)return;
         if(Date.now()-gLastSilent<SILENT_COOLDOWN)return;
@@ -4566,6 +4632,29 @@ body.dark .qram-pts{color:#ffd23f}
       if(!silent){gsPendingCb=cb||null;$("gsMsg").textContent="جاري فتح تسجيل الدخول...";}
       try{
         await loadGsi();
+        if(!silent&&hasBackend()){
+          if(!gCodeClient){
+            gCodeClient=google.accounts.oauth2.initCodeClient({
+              client_id:id,
+              scope:"https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email",
+              ux_mode:"popup",
+              callback:function(resp){
+                if(resp&&resp.code){backendExchange(resp.code,cb);}
+                else{$("gsMsg").textContent="ما تمش تسجيل الدخول.";finishReq(false,false);}
+              },
+              error_callback:function(err){
+                var t=(err&&err.type)||"";
+                $("gsMsg").textContent=t==="popup_closed"?"تم إغلاق نافذة تسجيل الدخول.":(t==="popup_failed_to_open"?"المتصفح منع نافذة تسجيل الدخول، اسمح بالنوافذ المنبثقة وجرّب تاني.":"تعذر تجديد الجلسة، جرّب تاني.");
+                finishReq(false,false);
+              }
+            });
+          }
+          gsReqBusy=true;
+          var codeOpts={access_type:"offline",prompt:gUser&&gSess?"":"consent"};
+          if(gUser&&gUser.email)codeOpts.hint=gUser.email;
+          gCodeClient.requestCode(codeOpts);
+          return;
+        }
         if(!gClient){
           gClient=google.accounts.oauth2.initTokenClient({
             client_id:id,
@@ -4574,8 +4663,7 @@ body.dark .qram-pts{color:#ffd23f}
               var wasSilent=gSilentAttempt;
               if(resp&&resp.access_token){
                 var firstLink=!gUser;
-                gTok=resp.access_token;gExp=Date.now()+((Number(resp.expires_in)||3500)*1000);
-                try{localStorage.setItem(GS_TK,JSON.stringify({t:gTok,exp:gExp}));}catch(e){}
+                saveTok(resp.access_token,resp.expires_in);
                 schedRefresh();gsUi();fetchUser();
                 var hasRem=await syncNow(wasSilent,firstLink);
                 if(firstLink&&!wasSilent)showSyncOkModal();
@@ -4636,38 +4724,51 @@ body.dark .qram-pts{color:#ffd23f}
     $("gsBtn").addEventListener("click",function(){window.gsSignIn();});
     $("gsNow").addEventListener("click",function(){
       if(hasTok())syncNow(false);
+      else if(hasBackend()&&gSess)backendRefresh(false);
       else requestToken(false);
     });
     $("gsOut").addEventListener("click",function(){
       clearTimeout(gRefT);gRefT=null;
+      if(hasBackend()&&gSess){
+        try{fetch(authBase()+"/auth/revoke",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session_token:gSess})});}catch(e){}
+      }
       if(gTok&&window.google&&google.accounts&&google.accounts.oauth2)try{google.accounts.oauth2.revoke(gTok);}catch(e){}
-      gTok=null;gExp=0;gUser=null;gLastSync=0;setDirty(false);
+      gTok=null;gExp=0;gUser=null;gLastSync=0;saveSess(null);setDirty(false);
       try{localStorage.removeItem(GS_TK);localStorage.removeItem(GS_U);localStorage.removeItem(GS_LAST);}catch(e){}
       $("gsMsg").textContent="تم تسجيل الخروج.";gsUi();
     });
     $("gsSaveCid").addEventListener("click",function(){
       var v=$("gsCid").value.trim();if(!v){$("gsMsg").textContent="الصق الـ Client ID الأول.";return;}
       try{localStorage.setItem(GS_CID,v);}catch(e){}
-      gClient=null;$("gsMsg").textContent="تم الحفظ ✓ تقدر تسجّل الدخول دلوقتي.";gsUi();
+      gClient=null;gCodeClient=null;$("gsMsg").textContent="تم الحفظ ✓ تقدر تسجّل الدخول دلوقتي.";gsUi();
     });
     window.LT.onSave=function(){
       if(!gUser)return;
       setDirty(true);
-      if(!hasTok()){requestToken(true);return;}
+      if(!hasTok()){
+        if(hasBackend()&&gSess)backendRefresh(true);
+        else requestToken(true);
+        return;
+      }
       clearTimeout(gSaveT);gSaveT=setTimeout(function(){syncNow(true);},2500);
     };
     document.addEventListener("visibilitychange",function(){
       if(document.visibilityState!=="visible"||!gUser)return;
-      if(!hasTok())requestToken(true);
-      else if(gDirty)syncNow(true);
+      if(!hasTok()){
+        if(hasBackend()&&gSess)backendRefresh(true);
+        else requestToken(true);
+      }else if(gDirty)syncNow(true);
     });
     window.addEventListener("online",function(){
       if(!gUser)return;
-      if(!hasTok())requestToken(true);
-      else if(gDirty)syncNow(true);
+      if(!hasTok()){
+        if(hasBackend()&&gSess)backendRefresh(true);
+        else requestToken(true);
+      }else if(gDirty)syncNow(true);
     });
     gsUi();
     if(hasTok()){schedRefresh();fetchUser();syncNow(true);}
+    else if(gUser&&hasBackend()&&gSess){backendRefresh(true);}
     else if(gUser){setTimeout(function(){requestToken(true);},800);}
     else{setTimeout(function(){if(window.showGPrompt)window.showGPrompt();},350);}
   })();
