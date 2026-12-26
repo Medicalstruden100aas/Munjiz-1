@@ -143,103 +143,115 @@ export default {
       return jsonResp({ error: cfgErr }, 500, allowedOrigin);
     }
 
-    // 1) Exchange one-time Google authorization code for access_token + encrypted session_token
-    if (url.pathname === "/auth/exchange" && request.method === "POST") {
-      const { code } = await readJson(request);
-      if (typeof code !== "string" || !code.trim()) {
-        return jsonResp({ error: "missing_code" }, 400, allowedOrigin);
-      }
+    try {
+      const clientId = String(env.GOOGLE_CLIENT_ID || "").trim();
+      const clientSecret = String(env.GOOGLE_CLIENT_SECRET || "").trim();
+      const tokenKey = String(env.TOKEN_KEY || "").trim();
 
-      const body = new URLSearchParams({
-        code: code.trim(),
-        client_id: env.GOOGLE_CLIENT_ID,
-        client_secret: env.GOOGLE_CLIENT_SECRET,
-        redirect_uri: "postmessage",
-        grant_type: "authorization_code",
-      });
-
-      const r = await fetch(GOOGLE_TOKEN_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body,
-      });
-      const data = await r.json().catch(() => ({}));
-
-      if (!r.ok || !data.access_token) {
-        return jsonResp(
-          { error: data.error || "exchange_failed", error_description: data.error_description || "" },
-          r.status === 400 ? 400 : 502,
-          allowedOrigin
-        );
-      }
-
-      const resp = {
-        access_token: data.access_token,
-        expires_in: Number(data.expires_in) || 3500,
-      };
-      if (data.refresh_token) {
-        resp.session_token = await sealRefreshToken(data.refresh_token, env.TOKEN_KEY);
-      }
-      return jsonResp(resp, 200, allowedOrigin);
-    }
-
-    // 2) Silently mint a fresh access_token using the encrypted session_token
-    if (url.pathname === "/auth/refresh" && request.method === "POST") {
-      const { session_token } = await readJson(request);
-      let refreshToken;
-      try {
-        refreshToken = await openRefreshToken(session_token, env.TOKEN_KEY);
-      } catch {
-        return jsonResp({ error: "invalid_grant" }, 401, allowedOrigin);
-      }
-
-      const body = new URLSearchParams({
-        client_id: env.GOOGLE_CLIENT_ID,
-        client_secret: env.GOOGLE_CLIENT_SECRET,
-        refresh_token: refreshToken,
-        grant_type: "refresh_token",
-      });
-
-      const r = await fetch(GOOGLE_TOKEN_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body,
-      });
-      const data = await r.json().catch(() => ({}));
-
-      if (!r.ok || !data.access_token) {
-        const err = data.error || "refresh_failed";
-        return jsonResp({ error: err }, err === "invalid_grant" ? 401 : 502, allowedOrigin);
-      }
-
-      const resp = {
-        access_token: data.access_token,
-        expires_in: Number(data.expires_in) || 3500,
-      };
-      if (data.refresh_token) {
-        resp.session_token = await sealRefreshToken(data.refresh_token, env.TOKEN_KEY);
-      }
-      return jsonResp(resp, 200, allowedOrigin);
-    }
-
-    // 3) Revoke the stored refresh_token on logout
-    if (url.pathname === "/auth/revoke" && request.method === "POST") {
-      const { session_token } = await readJson(request);
-      if (session_token) {
-        try {
-          const refreshToken = await openRefreshToken(session_token, env.TOKEN_KEY);
-          await fetch(GOOGLE_REVOKE_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams({ token: refreshToken }),
-          });
-        } catch {
-          // Ignore invalid/already-revoked tokens on logout
+      // 1) Exchange one-time Google authorization code for access_token + encrypted session_token
+      if (url.pathname === "/auth/exchange" && request.method === "POST") {
+        const { code } = await readJson(request);
+        if (typeof code !== "string" || !code.trim()) {
+          return jsonResp({ error: "missing_code" }, 400, allowedOrigin);
         }
-      }
-      return jsonResp({ ok: true }, 200, allowedOrigin);
-    }
 
-    return jsonResp({ error: "not_found" }, 404, allowedOrigin);
+        const body = new URLSearchParams({
+          code: code.trim(),
+          client_id: clientId,
+          client_secret: clientSecret,
+          redirect_uri: "postmessage",
+          grant_type: "authorization_code",
+        });
+
+        const r = await fetch(GOOGLE_TOKEN_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body,
+        });
+        const data = await r.json().catch(() => ({}));
+
+        if (!r.ok || !data.access_token) {
+          return jsonResp(
+            { error: data.error || "exchange_failed", error_description: data.error_description || "" },
+            r.status === 400 ? 400 : 502,
+            allowedOrigin
+          );
+        }
+
+        const resp = {
+          access_token: data.access_token,
+          expires_in: Number(data.expires_in) || 3500,
+        };
+        if (data.refresh_token) {
+          resp.session_token = await sealRefreshToken(data.refresh_token, tokenKey);
+        }
+        return jsonResp(resp, 200, allowedOrigin);
+      }
+
+      // 2) Silently mint a fresh access_token using the encrypted session_token
+      if (url.pathname === "/auth/refresh" && request.method === "POST") {
+        const { session_token } = await readJson(request);
+        let refreshToken;
+        try {
+          refreshToken = await openRefreshToken(session_token, tokenKey);
+        } catch {
+          return jsonResp({ error: "invalid_grant" }, 401, allowedOrigin);
+        }
+
+        const body = new URLSearchParams({
+          client_id: clientId,
+          client_secret: clientSecret,
+          refresh_token: refreshToken,
+          grant_type: "refresh_token",
+        });
+
+        const r = await fetch(GOOGLE_TOKEN_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body,
+        });
+        const data = await r.json().catch(() => ({}));
+
+        if (!r.ok || !data.access_token) {
+          const err = data.error || "refresh_failed";
+          return jsonResp({ error: err }, err === "invalid_grant" ? 401 : 502, allowedOrigin);
+        }
+
+        const resp = {
+          access_token: data.access_token,
+          expires_in: Number(data.expires_in) || 3500,
+        };
+        if (data.refresh_token) {
+          resp.session_token = await sealRefreshToken(data.refresh_token, tokenKey);
+        }
+        return jsonResp(resp, 200, allowedOrigin);
+      }
+
+      // 3) Revoke the stored refresh_token on logout
+      if (url.pathname === "/auth/revoke" && request.method === "POST") {
+        const { session_token } = await readJson(request);
+        if (session_token) {
+          try {
+            const refreshToken = await openRefreshToken(session_token, tokenKey);
+            await fetch(GOOGLE_REVOKE_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/x-www-form-urlencoded" },
+              body: new URLSearchParams({ token: refreshToken }),
+            });
+          } catch {
+            // Ignore invalid/already-revoked tokens on logout
+          }
+        }
+        return jsonResp({ ok: true }, 200, allowedOrigin);
+      }
+
+      return jsonResp({ error: "not_found" }, 404, allowedOrigin);
+    } catch (err) {
+      return jsonResp(
+        { error: "internal_error", error_description: (err && err.message) || String(err) },
+        500,
+        allowedOrigin
+      );
+    }
   },
 };
