@@ -4606,7 +4606,8 @@ body.dark .qram-pts{color:#ffd23f}
         var r=await fetch(authBase()+"/auth/exchange",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code})});
         var data=await r.json().catch(function(){return {};});
         if(!r.ok||!data.access_token){
-          $("gsMsg").textContent="تعذر ربط الحساب، جرّب تاني.";
+          var det=data.error?(data.error+(data.error_description?": "+data.error_description:"")):("HTTP "+r.status);
+          $("gsMsg").textContent="تعذر ربط الحساب ("+det+")";
           finishReq(false,false);return;
         }
         if(data.session_token)saveSess(data.session_token);
@@ -4616,7 +4617,7 @@ body.dark .qram-pts{color:#ffd23f}
         if(firstLink)showSyncOkModal();
         finishReq(true,!!hasRem);
       }catch(e){
-        $("gsMsg").textContent="تعذر الاتصال بخادم المزامنة، جرّب تاني.";
+        $("gsMsg").textContent="تعذر الاتصال بخادم المزامنة ("+((e&&e.message)||"network")+")";
         finishReq(false,false);
       }
     }
@@ -4638,21 +4639,21 @@ body.dark .qram-pts{color:#ffd23f}
               client_id:id,
               scope:"https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email",
               ux_mode:"popup",
+              select_account:true,
+              hint:(gUser&&gUser.email)||undefined,
               callback:function(resp){
                 if(resp&&resp.code){backendExchange(resp.code,cb);}
-                else{$("gsMsg").textContent="ما تمش تسجيل الدخول.";finishReq(false,false);}
+                else{$("gsMsg").textContent="ما تمش تسجيل الدخول"+((resp&&resp.error)?" ("+resp.error+")":"")+".";finishReq(false,false);}
               },
               error_callback:function(err){
                 var t=(err&&err.type)||"";
-                $("gsMsg").textContent=t==="popup_closed"?"تم إغلاق نافذة تسجيل الدخول.":(t==="popup_failed_to_open"?"المتصفح منع نافذة تسجيل الدخول، اسمح بالنوافذ المنبثقة وجرّب تاني.":"تعذر تجديد الجلسة، جرّب تاني.");
+                $("gsMsg").textContent=t==="popup_closed"?"تم إغلاق نافذة تسجيل الدخول.":(t==="popup_failed_to_open"?"المتصفح منع نافذة تسجيل الدخول، اسمح بالنوافذ المنبثقة وجرّب تاني.":"تعذر تجديد الجلسة"+(t?" ("+t+")":"")+".");
                 finishReq(false,false);
               }
             });
           }
           gsReqBusy=true;
-          var codeOpts={access_type:"offline",prompt:gUser&&gSess?"":"consent"};
-          if(gUser&&gUser.email)codeOpts.hint=gUser.email;
-          gCodeClient.requestCode(codeOpts);
+          gCodeClient.requestCode();
           return;
         }
         if(!gClient){
@@ -4716,7 +4717,7 @@ body.dark .qram-pts{color:#ffd23f}
         window.gsSignIn(function(ok){
           go.disabled=false;
           if(ok){m.remove();}
-          else{msg.textContent="ما تمش تسجيل الدخول، جرّب تاني.";}
+          else{msg.textContent=($("gsMsg")&&$("gsMsg").textContent)||"ما تمش تسجيل الدخول، جرّب تاني.";}
         });
       };
       m.querySelector("#gpSkip").onclick=function(){try{localStorage.setItem("munjiz-gskip","1");}catch(e){}m.remove();};
