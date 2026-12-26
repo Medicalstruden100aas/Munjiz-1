@@ -4573,6 +4573,8 @@ body.dark .qram-pts{color:#ffd23f}
             if(ok)return syncNow(quiet,preferRemoteId);
           }
           if(!quiet)$("gsMsg").textContent="انتهت صلاحية الجلسة المؤقتة، اضغط «تجديد ومزامنة» لتحديثها.";
+        }else if(e&&/quota/i.test(e.message||"")){
+          if(!quiet)$("gsMsg").textContent="مساحة Google Drive على حسابك ممتلئة! فضّي شوية مساحة في Drive أو صور جوجل أو Gmail، وبعدين اضغط «مزامنة الآن».";
         }else if(!quiet){
           $("gsMsg").textContent="تعذر الاتصال بالمزامنة ("+((e&&e.message)||"خطأ غير معروف")+")";
         }
