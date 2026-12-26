@@ -4444,7 +4444,7 @@ body.dark .qram-pts{color:#ffd23f}
   /* المزامنة مع حساب جوجل (Google Drive appDataFolder) */
   (function(){
     var GOOGLE_CLIENT_ID="964928538300-mec6ejjrt70si1tbpjr2i9r9fs9p9e99.apps.googleusercontent.com";
-    var AUTH_API="";   /* رابط سيرفر تجديد الجلسة (Cloudflare Worker) — شوف README_AUTH_BACKEND.txt. لو فاضي يشتغل بالوضع العادي */
+    var AUTH_API="https://munjiz-auth.abdo01157344696.workers.dev";   /* رابط سيرفر تجديد الجلسة (Cloudflare Worker) — شوف README_AUTH_BACKEND.txt. لو فاضي يشتغل بالوضع العادي */
     var GS_FILE="munjiz-sync.json",GS_TK="munjiz-gtok",GS_SESS="munjiz-gsess",GS_U="munjiz-gu",GS_CID="munjiz-gclient",GS_DIRTY="munjiz-gdirty",GS_LAST="munjiz-glast";
     var REFRESH_BUFFER=5*60*1000,SILENT_COOLDOWN=2*60*1000;
     var gTok=null,gExp=0,gSess=null,gUser=null,gBusy=false,gSaveT=null,gClient=null,gCodeClient=null,gRefT=null,gLastSilent=0,gSilentAttempt=false,gDirty=false,gLastSync=0;
