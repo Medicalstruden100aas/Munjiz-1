@@ -4532,7 +4532,12 @@ body.dark .qram-pts{color:#ffd23f}
       try{
         var q=encodeURIComponent("name='"+GS_FILE+"' and trashed=false");
         var lr=await gFetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,modifiedTime)&q="+q);
-        var lj=await lr.json(),fid=(lj.files&&lj.files[0]&&lj.files[0].id)||null,rem=null;
+        var lj=await lr.json().catch(function(){return {};});
+        if(!lr.ok){
+          var lmsg=(lj&&lj.error&&lj.error.message)||("HTTP "+lr.status);
+          throw new Error("list "+lr.status+": "+lmsg);
+        }
+        var fid=(lj.files&&lj.files[0]&&lj.files[0].id)||null,rem=null;
         if(fid){
           var fr=await gFetch("https://www.googleapis.com/drive/v3/files/"+fid+"?alt=media");
           if(fr.ok)try{rem=await fr.json();}catch(e){}
@@ -4550,7 +4555,11 @@ body.dark .qram-pts{color:#ffd23f}
         var body="--"+bd+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+meta+"\r\n--"+bd+"\r\nContent-Type: application/json\r\n\r\n"+payload+"\r\n--"+bd+"--";
         var upUrl=fid?("https://www.googleapis.com/upload/drive/v3/files/"+fid+"?uploadType=multipart"):"https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
         var ur=await gFetch(upUrl,{method:fid?"PATCH":"POST",headers:{"Content-Type":"multipart/related; boundary="+bd},body:body});
-        if(!ur.ok)throw new Error("up");
+        if(!ur.ok){
+          var uj=await ur.json().catch(function(){return {};});
+          var umsg=(uj&&uj.error&&uj.error.message)||("HTTP "+ur.status);
+          throw new Error("upload "+ur.status+": "+umsg);
+        }
         gLastSync=Date.now();setDirty(false);
         try{localStorage.setItem(GS_LAST,String(gLastSync));}catch(e){}
         $("gsMsg").textContent="تمت المزامنة ✓ ("+fmtTime(gLastSync)+")";
@@ -4565,7 +4574,7 @@ body.dark .qram-pts{color:#ffd23f}
           }
           if(!quiet)$("gsMsg").textContent="انتهت صلاحية الجلسة المؤقتة، اضغط «تجديد ومزامنة» لتحديثها.";
         }else if(!quiet){
-          $("gsMsg").textContent="تعذر الاتصال بالمزامنة، جرّب تاني.";
+          $("gsMsg").textContent="تعذر الاتصال بالمزامنة ("+((e&&e.message)||"خطأ غير معروف")+")";
         }
       }finally{gBusy=false;gsUi();}
     }
