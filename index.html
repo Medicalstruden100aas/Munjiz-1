@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://accounts.google.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob: data:; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://accounts.google.com https://www.googleapis.com https://get.geojs.io https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://munjiz-auth.abdo01157344696.workers.dev; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://accounts.google.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com; media-src 'self' blob: data:; connect-src 'self' blob: https://script.google.com https://script.googleusercontent.com https://accounts.google.com https://www.googleapis.com https://get.geojs.io https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1481,18 +1481,31 @@ body.dark .qram-pts{color:#ffd23f}
   if(!state.collapsed||typeof state.collapsed!=="object")state.collapsed={};
   function dayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
   function rollover(){
-    var k=dayKey();if(state.todayDay===k)return false;
-    if(state.todayDay){
-      var keep=[];
-      state.today.forEach(function(id){
-        var it=state.items.filter(function(x){return x.id===id})[0];
-        if(it&&!it.done){keep.push(id);state.carried[id]=true;}
-      });
-      state.today=keep;
-      state.review=(state.review||[]).filter(function(id){return !(state.revDay&&state.revDay[id]===state.todayDay);});
-      state.revCarried=state.revCarried||{};state.review.forEach(function(id){state.revCarried[id]=true;});
+    var k=dayKey(),kn=d2n(k),changed=false;
+    if(state.todayDay!==k){
+      if(state.todayDay){
+        var keep=[];
+        state.today.forEach(function(id){
+          var it=state.items.filter(function(x){return x.id===id})[0];
+          if(it&&!it.done){keep.push(id);state.carried[id]=true;}
+          else{delete state.carried[id];}
+        });
+        state.today=keep;
+        state.review=(state.review||[]).filter(function(id){var rd=state.revDay&&state.revDay[id];return !(rd&&d2n(rd)<kn);});
+        state.revCarried=state.revCarried||{};state.review.forEach(function(id){state.revCarried[id]=true;});
+      }
+      state.todayDay=k;changed=true;
+    }else{
+      var byId={};state.items.forEach(function(x){byId[x.id]=x;});
+      var tl=state.today.length;
+      state.today=state.today.filter(function(id){var it=byId[id];if(it&&it.done&&it.doneOn&&d2n(it.doneOn)<kn){delete state.carried[id];return false;}return !!it;});
+      if(state.today.length!==tl)changed=true;
+      var rl=(state.review||[]).length;
+      state.review=(state.review||[]).filter(function(id){var rd=state.revDay&&state.revDay[id];if(rd&&d2n(rd)<kn){delete state.revDay[id];if(state.revCarried)delete state.revCarried[id];return false;}return !!byId[id];});
+      if(state.review.length!==rl)changed=true;
     }
-    state.todayDay=k;save();return true;
+    if(changed)save();
+    return changed;
   }
   rollover();
   if(state._saveNow){delete state._saveNow;save();}
@@ -2465,7 +2478,7 @@ body.dark .qram-pts{color:#ffd23f}
     renderRevBar();
     var ids={};state.items.forEach(function(it){ids[it.id]=it});
     state.review=state.review.filter(function(id){return ids[id]&&ids[id].done});
-    var td=dayKey();Object.keys(state.revDay).forEach(function(k){if(state.revDay[k]!==td)delete state.revDay[k];});
+    var td=dayKey(),tdN=d2n(td);Object.keys(state.revDay).forEach(function(k){if(state.revDay[k]!==td){if(d2n(state.revDay[k])<tdN){state.review=(state.review||[]).filter(function(id){return id!==k;});if(state.revCarried)delete state.revCarried[k];}delete state.revDay[k];}});
     var el=$("reviewList");el.innerHTML="";
     state.revCarried=state.revCarried||{};Object.keys(state.revCarried).forEach(function(k){if(state.review.indexOf(k)<0)delete state.revCarried[k];});
     var dn=state.review.filter(function(id){return state.revDay[id]===td}).length;
@@ -3677,7 +3690,7 @@ body.dark .qram-pts{color:#ffd23f}
     Object.keys(state.revDay||{}).forEach(function(id){var k=lkOf(id);if(k)rd[k]=state.revDay[id];});
     Object.keys(state.carried||{}).forEach(function(id){var k=lkOf(id);if(k)ca[k]=1;});
     state.items.forEach(function(it){if(it.rc>0)rc[lkey(it)]=it.rc;});
-    return {quran:state.quran,diary:state.diary,lb:state.lb,me:state.me,badges:state.badges||{},td:m(state.today),rv:m(state.review),rd:rd,ca:ca,rc:rc};
+    return {tday:state.todayDay||dayKey(),quran:state.quran,diary:state.diary,lb:state.lb,me:state.me,badges:state.badges||{},td:m(state.today),rv:m(state.review),rd:rd,ca:ca,rc:rc};
   };
   window.LT.applyExtras=function(x,xt){
     if(!x||typeof x!=="object")return;window.LT.applying=true;
@@ -3690,9 +3703,13 @@ body.dark .qram-pts{color:#ffd23f}
       if(x.badges&&typeof x.badges==="object")state.badges=x.badges;
       var byK={};state.items.forEach(function(it){byK[lkey(it)]=it;});
       var ids=function(a){return (a||[]).map(function(k){return byK[k]&&byK[k].id;}).filter(Boolean);};
+      var tdNow=dayKey(),tdNowN=d2n(tdNow),byId={};state.items.forEach(function(it){byId[it.id]=it;});
       state.today=ids(x.td);state.review=ids(x.rv);
       state.revDay={};Object.keys(x.rd||{}).forEach(function(k){if(byK[k])state.revDay[byK[k].id]=x.rd[k];});
       state.carried={};Object.keys(x.ca||{}).forEach(function(k){if(byK[k])state.carried[byK[k].id]=true;});
+      state.today=state.today.filter(function(id){var it=byId[id];if(!it||(it.done&&it.doneOn&&d2n(it.doneOn)<tdNowN)){delete state.carried[id];return false;}return true;});
+      state.review=state.review.filter(function(id){var rd=state.revDay[id];if(!byId[id]||(rd&&d2n(rd)<tdNowN)){delete state.revDay[id];if(state.revCarried)delete state.revCarried[id];return false;}return true;});
+      if(x.tday&&d2n(x.tday)<tdNowN){state.todayDay=x.tday;rollover();}else{state.todayDay=tdNow;}
       Object.keys(x.rc||{}).forEach(function(k){var it=byK[k];if(it&&x.rc[k]>(it.rc||0)){it.rc=x.rc[k];it.rev=true;}});
       state.xt=xt||Date.now();xSg=xSig();
       window.LT.quiet=true;save();window.LT.quiet=false;
@@ -3716,8 +3733,21 @@ body.dark .qram-pts{color:#ffd23f}
     else if(b.lb&&b.lb.led){if(!a.lb)a.lb={};a.lb.led=mergeLed(a.lb.led,b.lb.led);}
     if((preferRemoteId&&b.me&&b.me.u)||(b.me&&b.me.u&&!(a.me&&a.me.u)))a.me=JSON.parse(JSON.stringify(b.me));
     a.badges=Object.assign({},b.badges||{},a.badges||{});
-    a.td=un(a.td,b.td);a.rv=un(a.rv,b.rv);a.ca=Object.assign({},b.ca||{},a.ca||{});
-    a.rd=a.rd||{};Object.keys(b.rd||{}).forEach(function(k){if(!a.rd[k]||b.rd[k]>a.rd[k])a.rd[k]=b.rd[k];});
+    var da=d2n(a.tday||""),db=d2n(b.tday||"");
+    if(da>db){
+      // Local is a newer day — do not resurrect yesterday's cleared remote lists
+      a.tday=a.tday||dayKey();
+    }else if(db>da){
+      // Remote is a newer day — use remote's day lists
+      a.tday=b.tday;
+      a.td=(b.td||[]).slice();
+      a.rv=(b.rv||[]).slice();
+      a.ca=Object.assign({},b.ca||{});
+    }else{
+      a.tday=a.tday||b.tday||dayKey();
+      a.td=un(a.td,b.td);a.rv=un(a.rv,b.rv);a.ca=Object.assign({},b.ca||{},a.ca||{});
+    }
+    a.rd=a.rd||{};Object.keys(b.rd||{}).forEach(function(k){if(!a.rd[k]||d2n(b.rd[k])>d2n(a.rd[k]))a.rd[k]=b.rd[k];});
     a.rc=a.rc||{};Object.keys(b.rc||{}).forEach(function(k){a.rc[k]=Math.max(a.rc[k]||0,b.rc[k]||0);});
     return a;
   };
@@ -4444,66 +4474,28 @@ body.dark .qram-pts{color:#ffd23f}
   /* المزامنة مع حساب جوجل (Google Drive appDataFolder) */
   (function(){
     var GOOGLE_CLIENT_ID="964928538300-mec6ejjrt70si1tbpjr2i9r9fs9p9e99.apps.googleusercontent.com";
-    var AUTH_API="https://munjiz-auth.abdo01157344696.workers.dev";   /* رابط سيرفر تجديد الجلسة (Cloudflare Worker) — شوف README_AUTH_BACKEND.txt. لو فاضي يشتغل بالوضع العادي */
-    var GS_FILE="munjiz-sync.json",GS_TK="munjiz-gtok",GS_SESS="munjiz-gsess",GS_U="munjiz-gu",GS_CID="munjiz-gclient",GS_DIRTY="munjiz-gdirty",GS_LAST="munjiz-glast";
-    var REFRESH_BUFFER=5*60*1000,SILENT_COOLDOWN=2*60*1000;
-    var gTok=null,gExp=0,gSess=null,gUser=null,gBusy=false,gSaveT=null,gClient=null,gCodeClient=null,gRefT=null,gLastSilent=0,gSilentAttempt=false,gDirty=false,gLastSync=0;
+    var GS_FILE="munjiz-sync.json",GS_TK="munjiz-gtok",GS_U="munjiz-gu",GS_CID="munjiz-gclient";
+    var gTok=null,gExp=0,gUser=null,gBusy=false,gSaveT=null,gClient=null;
     try{
       var st=JSON.parse(localStorage.getItem(GS_TK)||"null");
       if(st&&st.t&&st.exp>Date.now()+60000){gTok=st.t;gExp=st.exp;}
-      gSess=localStorage.getItem(GS_SESS)||null;
       gUser=JSON.parse(localStorage.getItem(GS_U)||"null");
-      gDirty=localStorage.getItem(GS_DIRTY)==="1";
-      gLastSync=Number(localStorage.getItem(GS_LAST)||0)||0;
     }catch(e){}
-    function authBase(){return (AUTH_API||"").trim().replace(/\/+$/,"");}
-    function hasBackend(){return !!authBase();}
-    function hasTok(){return !!(gTok&&gExp>Date.now()+30000);}
-    function saveTok(tok,expIn){
-      gTok=tok;gExp=Date.now()+((Number(expIn)||3500)*1000);
-      try{localStorage.setItem(GS_TK,JSON.stringify({t:gTok,exp:gExp}));}catch(e){}
-    }
-    function saveSess(s){
-      gSess=s||null;
-      try{if(gSess)localStorage.setItem(GS_SESS,gSess);else localStorage.removeItem(GS_SESS);}catch(e){}
-    }
-    function setDirty(v){gDirty=!!v;try{if(gDirty)localStorage.setItem(GS_DIRTY,"1");else localStorage.removeItem(GS_DIRTY);}catch(e){}}
-    function fmtTime(ms){try{return new Date(ms).toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});}catch(e){return "";}}
     function cid(){return GOOGLE_CLIENT_ID||(function(){try{return (localStorage.getItem(GS_CID)||"").trim();}catch(e){return "";}})();}
-    function schedRefresh(){
-      clearTimeout(gRefT);gRefT=null;
-      if(!hasTok()||!cid())return;
-      var delay=Math.max(15000,gExp-Date.now()-REFRESH_BUFFER);
-      gRefT=setTimeout(function(){
-        if(navigator.onLine===false)return;
-        if(hasBackend()&&gSess)backendRefresh(true);
-        else if(document.visibilityState==="visible")requestToken(true);
-      },delay);
-    }
     function gsUi(){
-      var id=cid(),linked=!!gUser,tokOk=hasTok(),bgReady=hasBackend()&&!!gSess;
+      var id=cid(),signed=!!(gTok&&gExp>Date.now());
       $("gsSetup").hidden=!!id;
-      $("gsBtn").hidden=!id||linked;
-      $("gsNow").hidden=!id||!linked;
-      $("gsOut").hidden=!id||!linked;
-      $("gsNow").classList.toggle("p",linked&&!tokOk&&!bgReady);
-      $("gsNow").textContent=linked&&!tokOk&&!bgReady?"تجديد ومزامنة":"مزامنة الآن";
+      $("gsBtn").hidden=!id||signed;
+      $("gsNow").hidden=!id||!signed;
+      $("gsOut").hidden=!id||!signed;
       var ub=$("gsUser");
-      if(linked){
+      if(signed&&gUser){
         ub.hidden=false;$("gsName").textContent=gUser.name||"حساب جوجل";$("gsEmail").textContent=gUser.email||"";
         if(gUser.picture){$("gsAv").src=gUser.picture;$("gsAv").style.display="block";}else{$("gsAv").style.display="none";}
       }else{ub.hidden=true;}
       $("gsInfo").textContent=!id
         ?"عشان تسجيل الدخول بجوجل يشتغل على رابط موقعك، اعمل Web OAuth Client ID من console.cloud.google.com (Google Drive API + scope: drive.appdata) وحط رابط موقعك في Authorized JavaScript origins، وبعدين الصقه هنا أو ابعتهولي أثبتهولك للكل:"
-        :(linked
-          ?(tokOk||bgReady?"حسابك مربوط. أي محاضرة أو عبادة بتتعلّم عليها بتتزامن تلقائياً وتظهر على كل أجهزتك.":"حسابك مربوط ومحفوظ على الجهاز ده. لو انتهت صلاحية الجلسة المؤقتة من جوجل، اضغط «تجديد ومزامنة» وهيكمّل من غير ما يطلب منك تسجّل من الأول.")
-          :"سجّل بحساب جوجل عشان تحفظ تقدمك ومذاكرتك وتفتحهم من أي موبايل أو جهاز تاني.");
-      if(linked&&!gBusy&&!$("gsMsg").textContent){
-        var parts=[];
-        if(gLastSync)parts.push("آخر مزامنة: "+fmtTime(gLastSync));
-        if(gDirty)parts.push("في تغييرات مستنية المزامنة");
-        if(parts.length)$("gsMsg").textContent=parts.join(" · ");
-      }
+        :(signed?"حسابك مربوط. أي محاضرة أو عبادة بتتعلّم عليها بتتزامن تلقائياً وتظهر على كل أجهزتك.":"سجّل بحساب جوجل عشان تحفظ تقدمك ومذاكرتك وتفتحهم من أي موبايل أو جهاز تاني.");
     }
     function loadGsi(){
       return new Promise(function(res,rej){
@@ -4515,29 +4507,19 @@ body.dark .qram-pts{color:#ffd23f}
     async function gFetch(url,opt){
       opt=opt||{};opt.headers=Object.assign({},opt.headers||{},{Authorization:"Bearer "+gTok});
       var r=await fetch(url,opt);
-      if(r.status===401){
-        gTok=null;gExp=0;clearTimeout(gRefT);gRefT=null;
-        try{localStorage.removeItem(GS_TK);}catch(e){}
-        gsUi();throw new Error("auth");
-      }
+      if(r.status===401){gTok=null;gExp=0;try{localStorage.removeItem(GS_TK);}catch(e){}gsUi();throw new Error("auth");}
       return r;
     }
     async function fetchUser(){
-      if(!hasTok())return;
       try{var r=await gFetch("https://www.googleapis.com/oauth2/v3/userinfo");if(r.ok){gUser=await r.json();try{localStorage.setItem(GS_U,JSON.stringify(gUser));}catch(e){}gsUi();}}catch(e){}
     }
     async function syncNow(quiet,preferRemoteId){
-      if(!hasTok()||gBusy)return;
+      if(!gTok||gExp<=Date.now()||gBusy)return;
       gBusy=true;if(!quiet)$("gsMsg").textContent="جاري المزامنة...";
       try{
         var q=encodeURIComponent("name='"+GS_FILE+"' and trashed=false");
         var lr=await gFetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,modifiedTime)&q="+q);
-        var lj=await lr.json().catch(function(){return {};});
-        if(!lr.ok){
-          var lmsg=(lj&&lj.error&&lj.error.message)||("HTTP "+lr.status);
-          throw new Error("list "+lr.status+": "+lmsg);
-        }
-        var fid=(lj.files&&lj.files[0]&&lj.files[0].id)||null,rem=null;
+        var lj=await lr.json(),fid=(lj.files&&lj.files[0]&&lj.files[0].id)||null,rem=null;
         if(fid){
           var fr=await gFetch("https://www.googleapis.com/drive/v3/files/"+fid+"?alt=media");
           if(fr.ok)try{rem=await fr.json();}catch(e){}
@@ -4555,156 +4537,46 @@ body.dark .qram-pts{color:#ffd23f}
         var body="--"+bd+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+meta+"\r\n--"+bd+"\r\nContent-Type: application/json\r\n\r\n"+payload+"\r\n--"+bd+"--";
         var upUrl=fid?("https://www.googleapis.com/upload/drive/v3/files/"+fid+"?uploadType=multipart"):"https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
         var ur=await gFetch(upUrl,{method:fid?"PATCH":"POST",headers:{"Content-Type":"multipart/related; boundary="+bd},body:body});
-        if(!ur.ok){
-          var uj=await ur.json().catch(function(){return {};});
-          var umsg=(uj&&uj.error&&uj.error.message)||("HTTP "+ur.status);
-          throw new Error("upload "+ur.status+": "+umsg);
-        }
-        gLastSync=Date.now();setDirty(false);
-        try{localStorage.setItem(GS_LAST,String(gLastSync));}catch(e){}
-        $("gsMsg").textContent="تمت المزامنة ✓ ("+fmtTime(gLastSync)+")";
+        if(!ur.ok)throw new Error("up");
+        var t=new Date().toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});
+        $("gsMsg").textContent="تمت المزامنة ✓ ("+t+")";
         return !!(rem&&(rem.marks||rem.extras));
-      }catch(e){
-        setDirty(true);
-        if(e&&e.message==="auth"){
-          if(hasBackend()&&gSess){
-            gBusy=false;
-            var ok=await backendRefresh(!!quiet);
-            if(ok)return syncNow(quiet,preferRemoteId);
-          }
-          if(!quiet)$("gsMsg").textContent="انتهت صلاحية الجلسة المؤقتة، اضغط «تجديد ومزامنة» لتحديثها.";
-        }else if(e&&/quota/i.test(e.message||"")){
-          if(!quiet)$("gsMsg").textContent="مساحة Google Drive على حسابك ممتلئة! فضّي شوية مساحة في Drive أو صور جوجل أو Gmail، وبعدين اضغط «مزامنة الآن».";
-        }else if(!quiet){
-          $("gsMsg").textContent="تعذر الاتصال بالمزامنة ("+((e&&e.message)||"خطأ غير معروف")+")";
-        }
-      }finally{gBusy=false;gsUi();}
+      }catch(e){if(!quiet)$("gsMsg").textContent="تعذر الاتصال بالمزامنة، جرّب تاني.";}
+      finally{gBusy=false;}
     }
-    var gsPendingCb=null,gsReqBusy=false,gBgRefBusy=false;
-    function finishReq(ok,hasRem){
-      gsReqBusy=false;
-      if(gsPendingCb){var fn=gsPendingCb;gsPendingCb=null;fn(!!ok,!!hasRem);}
-    }
-    async function backendRefresh(quiet){
-      if(!hasBackend()||!gSess||gBgRefBusy||navigator.onLine===false)return false;
-      gBgRefBusy=true;
-      if(!quiet)$("gsMsg").textContent="جاري تجديد المزامنة...";
-      try{
-        var r=await fetch(authBase()+"/auth/refresh",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session_token:gSess})});
-        var data=await r.json().catch(function(){return {};});
-        if(r.status===401&&data.error==="invalid_grant"){
-          saveSess(null);gTok=null;gExp=0;clearTimeout(gRefT);gRefT=null;
-          try{localStorage.removeItem(GS_TK);}catch(e){}
-          gsUi();
-          if(!quiet)$("gsMsg").textContent="انتهى ربط حساب جوجل، اضغط «تجديد ومزامنة» لإعادة الربط.";
-          return false;
-        }
-        if(!r.ok||!data.access_token)return false;
-        if(data.session_token)saveSess(data.session_token);
-        saveTok(data.access_token,data.expires_in);
-        schedRefresh();gsUi();fetchUser();
-        if(gDirty||!quiet)await syncNow(!!quiet);
-        return true;
-      }catch(e){
-        if(!quiet)$("gsMsg").textContent="تعذر الاتصال بخادم المزامنة، جرّب تاني.";
-        return false;
-      }finally{gBgRefBusy=false;}
-    }
-    async function backendExchange(code,cb){
-      var firstLink=!gUser;
-      $("gsMsg").textContent="جاري ربط الحساب...";
-      try{
-        var r=await fetch(authBase()+"/auth/exchange",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code})});
-        var data=await r.json().catch(function(){return {};});
-        if(!r.ok||!data.access_token){
-          var det=data.error?(data.error+(data.error_description?": "+data.error_description:"")):("HTTP "+r.status);
-          $("gsMsg").textContent="تعذر ربط الحساب ("+det+")";
-          finishReq(false,false);return;
-        }
-        if(data.session_token)saveSess(data.session_token);
-        saveTok(data.access_token,data.expires_in);
-        schedRefresh();gsUi();fetchUser();
-        var hasRem=await syncNow(false,firstLink);
-        if(firstLink)showSyncOkModal();
-        finishReq(true,!!hasRem);
-      }catch(e){
-        $("gsMsg").textContent="تعذر الاتصال بخادم المزامنة ("+((e&&e.message)||"network")+")";
-        finishReq(false,false);
-      }
-    }
-    async function requestToken(silent,cb){
+    var gsPendingCb=null;
+    window.gsSignIn=async function(cb){
       var id=cid();if(!id){if(cb)cb(false,false);return;}
-      if(silent&&hasBackend()&&gSess){backendRefresh(true);return;}
-      if(silent){
-        if(gsReqBusy||!gUser||hasTok()||navigator.onLine===false)return;
-        if(Date.now()-gLastSilent<SILENT_COOLDOWN)return;
-        gLastSilent=Date.now();
-      }
-      gSilentAttempt=!!silent;
-      if(!silent){gsPendingCb=cb||null;$("gsMsg").textContent="جاري فتح تسجيل الدخول...";}
+      gsPendingCb=cb||null;
+      $("gsMsg").textContent="جاري فتح تسجيل الدخول...";
       try{
         await loadGsi();
-        if(!silent&&hasBackend()){
-          if(!gCodeClient){
-            gCodeClient=google.accounts.oauth2.initCodeClient({
-              client_id:id,
-              scope:"https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email",
-              ux_mode:"popup",
-              select_account:true,
-              hint:(gUser&&gUser.email)||undefined,
-              callback:function(resp){
-                if(resp&&resp.code){backendExchange(resp.code,cb);}
-                else{$("gsMsg").textContent="ما تمش تسجيل الدخول"+((resp&&resp.error)?" ("+resp.error+")":"")+".";finishReq(false,false);}
-              },
-              error_callback:function(err){
-                var t=(err&&err.type)||"";
-                $("gsMsg").textContent=t==="popup_closed"?"تم إغلاق نافذة تسجيل الدخول.":(t==="popup_failed_to_open"?"المتصفح منع نافذة تسجيل الدخول، اسمح بالنوافذ المنبثقة وجرّب تاني.":"تعذر تجديد الجلسة"+(t?" ("+t+")":"")+".");
-                finishReq(false,false);
-              }
-            });
-          }
-          gsReqBusy=true;
-          gCodeClient.requestCode();
-          return;
-        }
         if(!gClient){
           gClient=google.accounts.oauth2.initTokenClient({
             client_id:id,
             scope:"https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email",
             callback:async function(resp){
-              var wasSilent=gSilentAttempt;
               if(resp&&resp.access_token){
                 var firstLink=!gUser;
-                saveTok(resp.access_token,resp.expires_in);
-                schedRefresh();gsUi();fetchUser();
-                var hasRem=await syncNow(wasSilent,firstLink);
-                if(firstLink&&!wasSilent)showSyncOkModal();
-                finishReq(true,!!hasRem);
+                gTok=resp.access_token;gExp=Date.now()+((Number(resp.expires_in)||3500)*1000);
+                try{localStorage.setItem(GS_TK,JSON.stringify({t:gTok,exp:gExp}));}catch(e){}
+                gsUi();fetchUser();
+                var hasRem=await syncNow(false,firstLink);
+                if(firstLink)showSyncOkModal();
+                if(gsPendingCb){var fn=gsPendingCb;gsPendingCb=null;fn(true,!!hasRem);}
               }else{
-                if(!wasSilent)$("gsMsg").textContent="ما تمش تسجيل الدخول.";
-                finishReq(false,false);
+                $("gsMsg").textContent="ما تمش تسجيل الدخول.";
+                if(gsPendingCb){var fn=gsPendingCb;gsPendingCb=null;fn(false,false);}
               }
-            },
-            error_callback:function(err){
-              var wasSilent=gSilentAttempt;
-              if(!wasSilent){
-                var t=(err&&err.type)||"";
-                $("gsMsg").textContent=t==="popup_closed"?"تم إغلاق نافذة تسجيل الدخول.":(t==="popup_failed_to_open"?"المتصفح منع نافذة تسجيل الدخول، اسمح بالنوافذ المنبثقة وجرّب تاني.":"تعذر تجديد الجلسة، جرّب تاني.");
-              }
-              finishReq(false,false);
             }
           });
         }
-        gsReqBusy=true;
-        var reqOpts={prompt:silent?"none":(gUser?"":"consent")};
-        if(gUser&&gUser.email)reqOpts.hint=gUser.email;
-        gClient.requestAccessToken(reqOpts);
+        gClient.requestAccessToken({prompt:gUser?"":"consent"});
       }catch(e){
-        if(!silent)$("gsMsg").textContent="تعذر تحميل تسجيل الدخول بجوجل (اتأكد من الإنترنت).";
-        finishReq(false,false);
+        $("gsMsg").textContent="تعذر تحميل تسجيل الدخول بجوجل (اتأكد من الإنترنت).";
+        if(gsPendingCb){var fn=gsPendingCb;gsPendingCb=null;fn(false,false);}
       }
-    }
-    window.gsSignIn=function(cb){return requestToken(false,cb);};
+    };
     function showSyncOkModal(){
       var old=document.getElementById("gsOkModal");if(old)old.remove();
       var m=document.createElement("div");m.id="gsOkModal";
@@ -4728,61 +4600,31 @@ body.dark .qram-pts{color:#ffd23f}
         window.gsSignIn(function(ok){
           go.disabled=false;
           if(ok){m.remove();}
-          else{msg.textContent=($("gsMsg")&&$("gsMsg").textContent)||"ما تمش تسجيل الدخول، جرّب تاني.";}
+          else{msg.textContent="ما تمش تسجيل الدخول، جرّب تاني.";}
         });
       };
       m.querySelector("#gpSkip").onclick=function(){try{localStorage.setItem("munjiz-gskip","1");}catch(e){}m.remove();};
     };
     $("gsBtn").addEventListener("click",function(){window.gsSignIn();});
-    $("gsNow").addEventListener("click",function(){
-      if(hasTok())syncNow(false);
-      else if(hasBackend()&&gSess)backendRefresh(false);
-      else requestToken(false);
-    });
+    $("gsNow").addEventListener("click",function(){syncNow(false);});
     $("gsOut").addEventListener("click",function(){
-      clearTimeout(gRefT);gRefT=null;
-      if(hasBackend()&&gSess){
-        try{fetch(authBase()+"/auth/revoke",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({session_token:gSess})});}catch(e){}
-      }
       if(gTok&&window.google&&google.accounts&&google.accounts.oauth2)try{google.accounts.oauth2.revoke(gTok);}catch(e){}
-      gTok=null;gExp=0;gUser=null;gLastSync=0;saveSess(null);setDirty(false);
-      try{localStorage.removeItem(GS_TK);localStorage.removeItem(GS_U);localStorage.removeItem(GS_LAST);}catch(e){}
+      gTok=null;gExp=0;gUser=null;
+      try{localStorage.removeItem(GS_TK);localStorage.removeItem(GS_U);}catch(e){}
       $("gsMsg").textContent="تم تسجيل الخروج.";gsUi();
     });
     $("gsSaveCid").addEventListener("click",function(){
       var v=$("gsCid").value.trim();if(!v){$("gsMsg").textContent="الصق الـ Client ID الأول.";return;}
       try{localStorage.setItem(GS_CID,v);}catch(e){}
-      gClient=null;gCodeClient=null;$("gsMsg").textContent="تم الحفظ ✓ تقدر تسجّل الدخول دلوقتي.";gsUi();
+      gClient=null;$("gsMsg").textContent="تم الحفظ ✓ تقدر تسجّل الدخول دلوقتي.";gsUi();
     });
     window.LT.onSave=function(){
-      if(!gUser)return;
-      setDirty(true);
-      if(!hasTok()){
-        if(hasBackend()&&gSess)backendRefresh(true);
-        else requestToken(true);
-        return;
-      }
+      if(!gTok||gExp<=Date.now())return;
       clearTimeout(gSaveT);gSaveT=setTimeout(function(){syncNow(true);},2500);
     };
-    document.addEventListener("visibilitychange",function(){
-      if(document.visibilityState!=="visible"||!gUser)return;
-      if(!hasTok()){
-        if(hasBackend()&&gSess)backendRefresh(true);
-        else requestToken(true);
-      }else if(gDirty)syncNow(true);
-    });
-    window.addEventListener("online",function(){
-      if(!gUser)return;
-      if(!hasTok()){
-        if(hasBackend()&&gSess)backendRefresh(true);
-        else requestToken(true);
-      }else if(gDirty)syncNow(true);
-    });
     gsUi();
-    if(hasTok()){schedRefresh();fetchUser();syncNow(true);}
-    else if(gUser&&hasBackend()&&gSess){backendRefresh(true);}
-    else if(gUser){setTimeout(function(){requestToken(true);},800);}
-    else{setTimeout(function(){if(window.showGPrompt)window.showGPrompt();},350);}
+    if(gTok&&gExp>Date.now()){fetchUser();syncNow(true);}
+    else if(!gUser){setTimeout(function(){if(window.showGPrompt)window.showGPrompt();},350);}
   })();
   renderList();renderProgress();tick();setInterval(tick,1000);
 })();
@@ -4856,86 +4698,6 @@ if("serviceWorker" in navigator){
     });
   }
   window.addEventListener("scroll",onScroll,{passive:true});window.addEventListener("resize",onScroll);onScroll();
-})();
-</script>
-
-
-<!-- Munjiz PWA Install Banner -->
-<style>
-  #mjzPwaWrap{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,130%);z-index:9999;width:min(92vw,410px);transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .35s ease;opacity:0;pointer-events:none;direction:rtl;font-family:"Alexandria",system-ui,sans-serif}
-  #mjzPwaWrap.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
-  #mjzPwaCard{position:relative;display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:18px;background:var(--panel,#ffffff);color:var(--ink,#1d2733);border:1px solid var(--line,#dbe0e6);box-shadow:0 14px 36px rgba(15,23,42,.22);overflow:hidden}
-  #mjzPwaCard::before{content:"";position:absolute;top:0;right:0;left:0;height:3px;background:linear-gradient(90deg,var(--main,#2f3e50),var(--acc,#c98a00),var(--main,#2f3e50))}
-  #mjzPwaIcon{width:46px;height:46px;border-radius:12px;object-fit:cover;flex-shrink:0;border:1px solid var(--line,#dbe0e6);box-shadow:0 3px 10px rgba(0,0,0,.12)}
-  #mjzPwaText{flex:1;min-width:0}
-  #mjzPwaTitle{font-family:"Reem Kufi","Alexandria",sans-serif;font-weight:700;font-size:15px;line-height:1.25;margin-bottom:2px;color:var(--ink,#1d2733)}
-  #mjzPwaSub{font-size:11.5px;line-height:1.4;color:var(--mute,#657080)}
-  #mjzPwaBtn{border:none;border-radius:11px;padding:9px 14px;background:var(--main,#2f3e50);color:var(--on,#ffffff);font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.16);transition:transform .15s ease,opacity .15s ease}
-  #mjzPwaBtn:active{transform:scale(.95)}
-  #mjzPwaClose{position:absolute;top:6px;left:8px;width:22px;height:22px;border:none;border-radius:50%;background:transparent;color:var(--mute,#657080);font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center}
-  #mjzPwaClose:hover{background:var(--line,#dbe0e6);color:var(--ink,#1d2733)}
-</style>
-<div id="mjzPwaWrap" aria-live="polite">
-  <div id="mjzPwaCard">
-    <button id="mjzPwaClose" type="button" aria-label="إغلاق">×</button>
-    <img id="mjzPwaIcon" src="icon-192.png" alt="منجز">
-    <div id="mjzPwaText">
-      <div id="mjzPwaTitle">ثبّت منجز على موبايلك</div>
-      <div id="mjzPwaSub">وصول أسرع، شاشة كاملة، وشغال أوفلاين</div>
-    </div>
-    <button id="mjzPwaBtn" type="button">تثبيت</button>
-  </div>
-</div>
-<script>
-(function(){
-  try{
-    var wrap=document.getElementById("mjzPwaWrap");
-    var btn=document.getElementById("mjzPwaBtn");
-    var cls=document.getElementById("mjzPwaClose");
-    var sub=document.getElementById("mjzPwaSub");
-    if(!wrap||!btn||!cls||!sub) return;
-    var isStandalone=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;
-    if(isStandalone) return;
-    var dismissedAt=parseInt(localStorage.getItem("mjz_pwa_dismissed")||"0",10);
-    if(dismissedAt && (Date.now()-dismissedAt)<7*24*60*60*1000) return;
-
-    var deferred=null, shown=false;
-    function showCard(){ if(!shown){ shown=true; setTimeout(function(){ wrap.classList.add("show"); },900); } }
-    function hideCard(){ wrap.classList.remove("show"); }
-
-    window.addEventListener("beforeinstallprompt",function(e){
-      e.preventDefault();
-      deferred=e;
-      showCard();
-    });
-
-    btn.addEventListener("click",function(){
-      if(!deferred) return;
-      deferred.prompt();
-      deferred.userChoice.then(function(choice){
-        if(choice&&choice.outcome==="accepted") hideCard();
-        deferred=null;
-      }).catch(function(){ deferred=null; });
-    });
-
-    cls.addEventListener("click",function(){
-      hideCard();
-      try{ localStorage.setItem("mjz_pwa_dismissed",String(Date.now())); }catch(e){}
-    });
-
-    window.addEventListener("appinstalled",function(){
-      hideCard();
-      deferred=null;
-    });
-
-    var ua=navigator.userAgent||"";
-    var isIOS=/iPhone|iPad|iPod/i.test(ua)&&!/CriOS|FxiOS|EdgiOS/i.test(ua);
-    if(isIOS){
-      sub.textContent="اضغط زر المشاركة (Share) ← إضافة إلى الشاشة الرئيسية";
-      btn.style.display="none";
-      showCard();
-    }
-  }catch(e){}
 })();
 </script>
 
