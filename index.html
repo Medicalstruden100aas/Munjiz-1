@@ -1402,14 +1402,28 @@ body.dark .qram-pts{color:#ffd23f}
     state.seeded.push("ebm_v1");
     state._saveNow=true;
   }
-  var IDP_NOTES={};
+  var IDP_NOTES={
+    "Lec(1): Overview of Histology of Endocrine glands": {
+      h: "ملاحظة مهمة",
+      t: "المحاضرة دي تشمل كل ما قبل ال male reproductive system"
+    }
+  };
+  function ntipBtn(it){
+    if(!it||!IDP_NOTES[it.name])return null;
+    var nb=document.createElement("button");nb.type="button";nb.className="ntip";nb.textContent="!";
+    nb.setAttribute("aria-label",(IDP_NOTES[it.name].h||"ملاحظة مهمة")+" — "+it.name);
+    nb.setAttribute("aria-expanded","false");
+    nb.addEventListener("click",function(e){e.stopPropagation();e.preventDefault();ntOpen(nb,it.name);});
+    return nb;
+  }
   var ntBtn=null;
   function ntClose(){var b=document.getElementById("ntBox");if(b)b.remove();if(ntBtn){try{ntBtn.setAttribute("aria-expanded","false");}catch(e){}}ntBtn=null;}
   function ntOpen(btn,name){
     var same=ntBtn===btn;ntClose();if(same)return;
     var n=IDP_NOTES[name];if(!n)return;
-    var box=document.createElement("div");box.id="ntBox";box.setAttribute("role","dialog");box.setAttribute("aria-label","ملاحظات الدكتورة");
-    var h=document.createElement("h4");var ht=document.createElement("span");ht.textContent="ملاحظات الدكتورة";var hx=document.createElement("span");hx.textContent="×";hx.setAttribute("aria-hidden","true");h.appendChild(ht);h.appendChild(hx);box.appendChild(h);box.addEventListener("click",ntClose);
+    var hlbl=n.h||"ملاحظات الدكتورة";
+    var box=document.createElement("div");box.id="ntBox";box.setAttribute("role","dialog");box.setAttribute("aria-label",hlbl);
+    var h=document.createElement("h4");var ht=document.createElement("span");ht.textContent=hlbl;var hx=document.createElement("span");hx.textContent="×";hx.setAttribute("aria-hidden","true");h.appendChild(ht);h.appendChild(hx);box.appendChild(h);box.addEventListener("click",ntClose);
     if(n.t){var p=document.createElement("p");p.setAttribute("dir","auto");p.textContent=n.t;box.appendChild(p);}
     if(n.l){var ul=document.createElement("ul");ul.setAttribute("dir","auto");n.l.forEach(function(x){var li=document.createElement("li");li.setAttribute("dir","auto");li.textContent=x;ul.appendChild(li);});box.appendChild(ul);}
     document.body.appendChild(box);
@@ -1617,7 +1631,7 @@ body.dark .qram-pts{color:#ffd23f}
           nm.addEventListener("click",function(){cb.click();});
           col.appendChild(nm);
           row.appendChild(c1);row.appendChild(c2);row.appendChild(col);var dc=difChip(it);if(dc)row.appendChild(dc);if((it.rc||0)>0){var rb=document.createElement("span");rb.className="rcb";rb.textContent=it.rc;rb.setAttribute("aria-label","راجعتها "+it.rc+" مرة");row.appendChild(rb);}row.appendChild(noteBtn(it));
-          if(it.blk==="EBM"&&IDP_NOTES[it.name]){var nb=document.createElement("button");nb.type="button";nb.className="ntip";nb.textContent="!";nb.setAttribute("aria-label","ملاحظات الدكتورة — "+it.name);nb.setAttribute("aria-expanded","false");nb.addEventListener("click",function(e){e.stopPropagation();ntOpen(nb,it.name);});row.appendChild(nb);}
+          var nb=ntipBtn(it);if(nb)row.appendChild(nb);
           if(it.url){var ln=document.createElement("a");ln.className="lnk";ln.href=it.url;ln.target="_blank";ln.rel="noopener noreferrer";ln.setAttribute("aria-label","افتح ملف "+it.name);ln.innerHTML=LINKSVG;row.appendChild(ln);}
           el.appendChild(row);
         });
@@ -2315,6 +2329,7 @@ body.dark .qram-pts{color:#ffd23f}
     if((state.carried[it.id]&&!it.done)||it.late){var lt=document.createElement("span");lt.className="late";lt.textContent="شوف اللي مراكمه يا يبه";col.appendChild(lt);}
     lab.appendChild(cb);lab.appendChild(box);lab.appendChild(col);
     row.appendChild(lab);
+    var nb=ntipBtn(it);if(nb)row.appendChild(nb);
     var dc=difChip(it);if(dc)row.appendChild(dc);
     if(tagOf(it)){var tg=document.createElement("span");tg.className="tag";tg.textContent=tagOf(it);setSc(tg,it.subject);row.appendChild(tg);}
     setSc(row,it.subject);
@@ -2339,7 +2354,7 @@ body.dark .qram-pts{color:#ffd23f}
       var tg=document.createElement("span");tg.className="tag";tg.textContent=tagOf(it);setSc(tg,it.subject);setSc(row,it.subject);
       var x=document.createElement("button");x.className="xdel";x.textContent="×";x.setAttribute("aria-label","احذف "+it.name);
       x.addEventListener("click",function(){state.today=state.today.filter(function(k){return k!==id});delete state.carried[id];save();renderToday();renderPick();});
-      row.classList.add("dnd");row.appendChild(col);var dc2=difChip(it);if(dc2)row.appendChild(dc2);row.appendChild(tg);row.appendChild(x);el.appendChild(row);attachDrag(row,pos,"todayList","today",renderToday);
+      row.classList.add("dnd");row.appendChild(col);var nb2=ntipBtn(it);if(nb2)row.appendChild(nb2);var dc2=difChip(it);if(dc2)row.appendChild(dc2);row.appendChild(tg);row.appendChild(x);el.appendChild(row);attachDrag(row,pos,"todayList","today",renderToday);
     });
     if(picking&&state.today.length>1){var hn=document.createElement("p");hn.className="hint";hn.style.padding="10px 16px";hn.textContent="لتغيير الترتيب: اضغط ضغطة مطولة على المحاضرة وحرّكها لفوق أو لتحت.";el.appendChild(hn);}
   }
@@ -2502,7 +2517,7 @@ body.dark .qram-pts{color:#ffd23f}
       var tg=document.createElement("span");tg.className="tag";tg.textContent=tagOf(it);setSc(tg,it.subject);setSc(row,it.subject);
       var x=document.createElement("button");x.className="xdel";x.textContent="×";x.setAttribute("aria-label","احذف "+it.name);
       x.addEventListener("click",function(){state.review=state.review.filter(function(k){return k!==id});delete state.revDone[id];save();renderReview();renderRPick();});
-      row.appendChild(col);var dc=difChip(it);if(dc)row.appendChild(dc);if(it.rc){var bd=document.createElement("span");bd.className="rcb";bd.textContent=it.rc;bd.setAttribute("aria-label","راجعتها "+it.rc+" مرة");row.appendChild(bd);}row.appendChild(tg);row.appendChild(x);el.appendChild(row);attachDrag(row,pos,"reviewList","review",renderReview);
+      row.appendChild(col);var nb3=ntipBtn(it);if(nb3)row.appendChild(nb3);var dc=difChip(it);if(dc)row.appendChild(dc);if(it.rc){var bd=document.createElement("span");bd.className="rcb";bd.textContent=it.rc;bd.setAttribute("aria-label","راجعتها "+it.rc+" مرة");row.appendChild(bd);}row.appendChild(tg);row.appendChild(x);el.appendChild(row);attachDrag(row,pos,"reviewList","review",renderReview);
     });
     if(rpicking&&state.review.length>1){var hn=document.createElement("p");hn.className="hint";hn.style.padding="10px 16px";hn.textContent="لتغيير الترتيب: اضغط ضغطة مطولة على المحاضرة وحرّكها لفوق أو لتحت.";el.appendChild(hn);}
   }
@@ -2969,7 +2984,7 @@ body.dark .qram-pts{color:#ffd23f}
   /* جدول الامتحانات */
   var EX=[["mid","2027-01-10T10:00:00","امتحان ميد غدد صماء (ERD) · 10 - 11:15 ص","الميد"],["fin","2027-01-21T10:00:00","امتحان فاينل غدد صماء (ERD) · 10 ص - 1 م","الفاينل"],["prac","2027-02-15T00:00:00","امتحان EBM (ميد + فاينل)","EBM"]];
   var EX_SUBJ=["Anatomy","Histology","Physiology","Biochemistry","Microbiology","Parasitology","Pathology","Pharmacology"];
-  var EX_MID={Anatomy:[1,6],Physiology:[1,8],Histology:[1,4],Pathology:[1,4],Biochemistry:[1,3],Pharmacology:[1,3]};
+  var EX_MID={Anatomy:[1,3],Histology:[1,1],Physiology:[1,5],Biochemistry:[1,1],Microbiology:[1,2],Pharmacology:[1,4],Pathology:[1,4]};
   var EX_LINKS={};
   
   /* المحاضرات اللي داخلة في الميد، والباقي بيروح للفاينل */
@@ -3002,7 +3017,7 @@ body.dark .qram-pts{color:#ffd23f}
     var col=document.createElement("div");col.className="col";
     var nm=document.createElement("span");nm.className="name";nm.textContent=it.name;nm.style.cursor="pointer";nm.addEventListener("click",function(){cb.click();});
     col.appendChild(nm);
-    row.appendChild(c1);row.appendChild(c2);row.appendChild(col);var dc=difChip(it);if(dc)row.appendChild(dc);row.appendChild(noteBtn(it));
+    row.appendChild(c1);row.appendChild(c2);row.appendChild(col);var nb4=ntipBtn(it);if(nb4)row.appendChild(nb4);var dc=difChip(it);if(dc)row.appendChild(dc);row.appendChild(noteBtn(it));
     return row;
   }
   function exFill(el,mode){
@@ -3100,11 +3115,16 @@ body.dark .qram-pts{color:#ffd23f}
   exTick();
   /* تقدمي في المواد */
   var pgMode="mid";
-  function pgData(){
+  var pgMode="all";
+  function pgData(mode){
+    mode=mode||pgMode||"all";
     var by={};
     state.items.forEach(function(it){
       if((it.blk||"ERD")!=="ERD"||(it.kind||"lec")!=="lec")return;
-      
+      if(mode!=="all"){
+        var m=/^Lec\((\d+)/.exec(it.name||""),n=m?+m[1]:999,rng=EX_MID[it.subject],inMid=!!(rng&&n>=rng[0]&&n<=rng[1]);
+        if((mode==="mid")!==inMid)return;
+      }
       var b=by[it.subject]||(by[it.subject]={t:0,d:0,r:0});
       b.t++;if(it.done)b.d++;if(it.rev||(it.rc||0)>0)b.r++;
     });
@@ -3117,8 +3137,17 @@ body.dark .qram-pts{color:#ffd23f}
     (function f(t){var p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e)+(suf||"");if(p<1)requestAnimationFrame(f);})(t0);
   }
   function renderProg(){
-    $("pgTabs").hidden=true;
-    var by=pgData(),subs=EX_SUBJ.concat(Object.keys(by).filter(function(k){return EX_SUBJ.indexOf(k)<0;})).filter(function(k){return by[k];});
+    var tabs=$("pgTabs");tabs.hidden=false;tabs.textContent="";
+    var cntAll=0,cntMid=0,cntFin=0;
+    state.items.forEach(function(it){if((it.blk||"ERD")!=="ERD"||(it.kind||"lec")!=="lec")return;cntAll++;var m=/^Lec\((\d+)/.exec(it.name||""),n=m?+m[1]:999,rng=EX_MID[it.subject];if(rng&&n>=rng[0]&&n<=rng[1])cntMid++;else cntFin++;});
+    [["all","الكل ("+cntAll+")"],["mid","الميد ("+cntMid+")"],["fin","الفاينل ("+cntFin+")"]].forEach(function(t){
+      var b=document.createElement("button");b.type="button";b.textContent=t[1];
+      if(pgMode===t[0])b.className="on";
+      b.setAttribute("aria-pressed",pgMode===t[0]?"true":"false");
+      b.addEventListener("click",function(){if(pgMode===t[0])return;pgMode=t[0];renderProg();});
+      tabs.appendChild(b);
+    });
+    var by=pgData(pgMode),subs=EX_SUBJ.concat(Object.keys(by).filter(function(k){return EX_SUBJ.indexOf(k)<0;})).filter(function(k){return by[k];});
     var T=0,D=0,R=0,full=0,worst=null;
     subs.forEach(function(k){var b=by[k];T+=b.t;D+=b.d;R+=b.r;if(b.d===b.t)full++;var left=b.t-b.d;if(left>0&&(!worst||left>worst.left))worst={k:k,left:left};});
     var pct=T?Math.round(D/T*100):0,C=2*Math.PI*46;
@@ -3132,7 +3161,7 @@ body.dark .qram-pts{color:#ffd23f}
     });
     sum.appendChild(st);
     var note=document.createElement("div");note.className="pgnote";
-    note.textContent=T===D?"خلصت كل محاضرات ERD. مبروك!":(worst?"أكتر مادة باقي فيها: "+worst.k+" ("+worst.left+" محاضرة)":"");
+    var lbl=pgMode==="mid"?"محاضرات الميد":(pgMode==="fin"?"محاضرات الفاينل":"محاضرات ERD");note.textContent=T===D?"خلصت كل "+lbl+". مبروك!":(worst?"أكتر مادة باقي فيها: "+worst.k+" ("+worst.left+" محاضرة)":"");
     sum.appendChild(note);
     var fg=ring.querySelector(".fg"),big=ring.querySelector("b");
     var list=$("pgList");list.textContent="";$("pgN").textContent=subs.length+" مواد";
