@@ -2984,7 +2984,8 @@ body.dark .qram-pts{color:#ffd23f}
   /* جدول الامتحانات */
   var EX=[["mid","2027-01-10T10:00:00","امتحان ميد غدد صماء (ERD) · 10 - 11:15 ص","الميد"],["fin","2027-01-21T10:00:00","امتحان فاينل غدد صماء (ERD) · 10 ص - 1 م","الفاينل"],["prac","2027-02-15T00:00:00","امتحان EBM (ميد + فاينل)","EBM"]];
   var EX_SUBJ=["Anatomy","Histology","Physiology","Biochemistry","Microbiology","Parasitology","Pathology","Pharmacology"];
-  var EX_MID={Anatomy:[1,3],Histology:[1,1],Physiology:[1,5],Biochemistry:[1,1],Microbiology:[1,2],Pharmacology:[1,4],Pathology:[1,4]};
+  var EX_MID={Anatomy:[1,2,3],Histology:[1],Physiology:[1,2,3,4,5],Biochemistry:[1],Microbiology:[1,2],Pharmacology:[1,2,3,4],Pathology:[1,2,3,4,7]};
+  function inMidLec(it){var m=/^Lec\((\d+)/.exec(it.name||""),n=m?+m[1]:999,r=EX_MID[it.subject];return !!(r&&r.indexOf(n)>-1);}
   var EX_LINKS={};
   
   /* المحاضرات اللي داخلة في الميد، والباقي بيروح للفاينل */
@@ -2992,7 +2993,7 @@ body.dark .qram-pts{color:#ffd23f}
     var by={};
     state.items.forEach(function(it){
       if((it.blk||"ERD")!=="ERD"||(it.kind||"lec")!=="lec")return;
-      var m=/^Lec\((\d+)/.exec(it.name||""),n=m?+m[1]:999,r=EX_MID[it.subject],inMid=!!(r&&n>=r[0]&&n<=r[1]);
+      var m=/^Lec\((\d+)/.exec(it.name||""),n=m?+m[1]:999,inMid=inMidLec(it);
       if((mode==="mid")===inMid)(by[it.subject]=by[it.subject]||[]).push({it:it,n:n});
     });
     return by;
@@ -3122,7 +3123,7 @@ body.dark .qram-pts{color:#ffd23f}
     state.items.forEach(function(it){
       if((it.blk||"ERD")!=="ERD"||(it.kind||"lec")!=="lec")return;
       if(mode!=="all"){
-        var m=/^Lec\((\d+)/.exec(it.name||""),n=m?+m[1]:999,rng=EX_MID[it.subject],inMid=!!(rng&&n>=rng[0]&&n<=rng[1]);
+        var inMid=inMidLec(it);
         if((mode==="mid")!==inMid)return;
       }
       var b=by[it.subject]||(by[it.subject]={t:0,d:0,r:0});
@@ -3139,7 +3140,7 @@ body.dark .qram-pts{color:#ffd23f}
   function renderProg(){
     var tabs=$("pgTabs");tabs.hidden=false;tabs.textContent="";
     var cntAll=0,cntMid=0,cntFin=0;
-    state.items.forEach(function(it){if((it.blk||"ERD")!=="ERD"||(it.kind||"lec")!=="lec")return;cntAll++;var m=/^Lec\((\d+)/.exec(it.name||""),n=m?+m[1]:999,rng=EX_MID[it.subject];if(rng&&n>=rng[0]&&n<=rng[1])cntMid++;else cntFin++;});
+    state.items.forEach(function(it){if((it.blk||"ERD")!=="ERD"||(it.kind||"lec")!=="lec")return;cntAll++;if(inMidLec(it))cntMid++;else cntFin++;});
     [["all","الكل ("+cntAll+")"],["mid","الميد ("+cntMid+")"],["fin","الفاينل ("+cntFin+")"]].forEach(function(t){
       var b=document.createElement("button");b.type="button";b.textContent=t[1];
       if(pgMode===t[0])b.className="on";
